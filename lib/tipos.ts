@@ -1,0 +1,43 @@
+export type RubroSlug = "servicios" | "productos";
+
+export type Opcion = { slug: string; nombre: string; palabras: string };
+export type Categoria = { slug: string; nombre: string; rubro: RubroSlug; opciones: Opcion[] };
+export type Rubro = { slug: RubroSlug; nombre: string; bajada: string; categorias: Categoria[] };
+
+export type Provincia = { id: number; slug: string; nombre: string };
+export type Localidad = { id: number; slug: string; nombre: string };
+export type LugarCercano = Localidad & { provincia: Provincia };
+
+/** Lo que elige la persona: una opción puntual o una categoría completa (cualquiera de sus opciones). */
+export type Termino = { slug: string; nombre: string; rubro: RubroSlug; esCategoria: boolean };
+
+export type CentroResultado = {
+  id: string;
+  slug: string;
+  nombre: string;
+  profesional: string | null;
+  whatsapp: string;
+  instagram: string | null;
+  direccion: string | null;
+  localidad: string;
+  lat: number;
+  lng: number;
+  foto: string | null;
+  destacado: boolean;
+  verificado: boolean;
+  distancia_km: number;
+  /** slugs buscados que hace */
+  cubre: string[];
+  /** en el combo: para qué lo elegimos */
+  para?: string[];
+};
+
+export type Resultado = {
+  modo: "todo" | "combo" | "nada";
+  localidad: Localidad;
+  provincia: Provincia;
+  terminos: Array<{ slug: string; nombre: string }>;
+  centros: CentroResultado[];
+  faltan: Array<{ slug: string; nombre: string }>;
+  sin_mostrar: Array<{ slug: string; nombre: string }>;
+};
