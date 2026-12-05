@@ -83,7 +83,7 @@ const fragment = /* glsl */ `
   }
 `;
 
-function PearlMap({ tier, lights, target }: Pick<SceneProps, "tier" | "lights" | "target">) {
+export function PearlMap({ tier, lights, target }: Pick<SceneProps, "tier" | "lights" | "target">) {
   const count = tier === "full" ? 26000 : 12000;
   const { gl } = useThree();
   const geo = useMemo(() => {
@@ -172,7 +172,7 @@ function PearlMap({ tier, lights, target }: Pick<SceneProps, "tier" | "lights" |
 
 const pinGeo = createPinGeometry();
 
-function Pin({ at, delay = 0, scale = 0.12, color = "#F3ECEF" }: { at: [number, number]; delay?: number; scale?: number; color?: string }) {
+export function PearlPin({ at, delay = 0, scale = 0.12, color = "#F3ECEF" }: { at: [number, number]; delay?: number; scale?: number; color?: string }) {
   const ref = useRef<THREE.Group>(null);
   const born = useRef<number | null>(null);
   useFrame((state) => {
@@ -203,19 +203,19 @@ function Pin({ at, delay = 0, scale = 0.12, color = "#F3ECEF" }: { at: [number, 
   );
 }
 
-function Pearls({ tier }: { tier: SceneProps["tier"] }) {
+export function Pearls({ tier, count }: { tier: SceneProps["tier"]; count?: number }) {
   const group = useRef<THREE.Group>(null);
   const { portrait } = useMapLayout();
   const pearls = useMemo(() => {
     const r = rng(21);
-    const n = tier === "full" ? 9 : 5;
+    const n = count ?? (tier === "full" ? 9 : 5);
     // las perlas se reparten lejos del bloque de texto (izquierda en escritorio)
     return Array.from({ length: n }, (_, i) => ({
       pos: [(portrait ? (r() < 0.5 ? -1 : 1) * (2.2 + r() * 2.5) : -1 + r() * 10), (r() - 0.5) * 16, -3 - r() * 9 + (i % 4 === 0 ? 5 : 0)] as [number, number, number],
       size: 0.14 + r() * 0.42,
       speed: 0.6 + r() * 1.2,
     }));
-  }, [tier, portrait]);
+  }, [tier, portrait, count]);
   useFrame((_, dt) => {
     if (!group.current) return;
     // las perlas suben con el scroll a distinta velocidad: capas de profundidad
@@ -267,9 +267,9 @@ function Rig({ lights, target, tier }: Pick<SceneProps, "lights" | "target" | "t
       >
         <PearlMap tier={tier} lights={lights} target={target} />
         {lights.slice(0, 8).map((l, i) => (
-          <Pin key={`${l[0]}-${l[1]}`} at={l} delay={i * 0.06} scale={0.07} color="#C9A46A" />
+          <PearlPin key={`${l[0]}-${l[1]}`} at={l} delay={i * 0.06} scale={0.07} color="#C9A46A" />
         ))}
-        {target && <Pin key={`t-${target[0]}`} at={target} scale={0.16} />}
+        {target && <PearlPin key={`t-${target[0]}`} at={target} scale={0.16} />}
       </group>
       <Pearls tier={tier} />
       <CameraRig mapRef={map} target={target} distance={15} introFrom={[2, -22, 26]} />

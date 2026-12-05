@@ -9,6 +9,7 @@ Buscador de centros de estética de Argentina: elegís varios tratamientos y tu 
 - `/lab/nacar`: A, Nácar
 - `/lab/vidrio`: B, Vidrio
 - `/lab/cera`: C, Cera
+- `/lab/mezcla`: A + B, Nácar y vidrio (la elegida)
 
 Las capturas están en `docs/lab/`.
 

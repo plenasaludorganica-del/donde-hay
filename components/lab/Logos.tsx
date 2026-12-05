@@ -73,3 +73,27 @@ export function LogoCera({ size = 30 }: { size?: number }) {
     </span>
   );
 }
+
+/** A + B: el pin-perla de A con el "¿" de B adentro. Sirve para cualquier rubro. */
+export function LogoMezcla({ size = 30, word = true }: { size?: number; word?: boolean }) {
+  const id = useId();
+  return (
+    <span className="logo logo--mezcla">
+      <svg viewBox="0 0 24 32" width={size * 0.75} height={size} aria-hidden>
+        <defs>
+          <radialGradient id={`${id}m`} cx="36%" cy="28%" r="80%">
+            <stop offset="0" stopColor="#FFFFFF" />
+            <stop offset="0.35" stopColor="#F3ECEF" />
+            <stop offset="0.72" stopColor="#E2B6BE" />
+            <stop offset="1" stopColor="#C9A46A" />
+          </radialGradient>
+        </defs>
+        <path d={PIN} fill={`url(#${id}m)`} />
+        <text x="12" y="17.4" textAnchor="middle" fontSize="15" fontWeight="700" fill="#24161F" style={{ fontFamily: "var(--font-funnel-display)" }}>
+          ¿
+        </text>
+      </svg>
+      {word && <span className="logo__word">¿Dónde hay?</span>}
+    </span>
+  );
+}

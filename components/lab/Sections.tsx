@@ -117,6 +117,7 @@ export function LabSpec({
     { href: "/lab/nacar", label: "A, Nácar" },
     { href: "/lab/vidrio", label: "B, Vidrio" },
     { href: "/lab/cera", label: "C, Cera" },
+    { href: "/lab/mezcla", label: "A + B, Nácar y vidrio" },
   ];
   return (
     <footer className="sec spec">

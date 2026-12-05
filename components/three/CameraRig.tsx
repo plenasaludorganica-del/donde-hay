@@ -14,6 +14,8 @@ type Props = {
   scrollDolly?: number;
   introFrom?: [number, number, number];
   introDuration?: number;
+  /** de qué lado de la pantalla queda la zona buscada en escritorio (negativo: derecha) */
+  targetSide?: number;
 };
 
 const tmp = new THREE.Vector3();
@@ -31,6 +33,7 @@ export function CameraRig({
   scrollDolly = 1,
   introFrom = [0, -18, 30],
   introDuration = 3.2,
+  targetSide = -1.5,
 }: Props) {
   const size = useThree((s) => s.size);
   const start = useRef<number | null>(null);
@@ -54,7 +57,7 @@ export function CameraRig({
       tmp.set(target[0], target[1], 0);
       mapRef.current.localToWorld(tmp);
       // en escritorio el destino queda a la derecha, lejos del texto
-      const side = portrait ? 0 : -1.5;
+      const side = portrait ? 0 : targetSide;
       look.set(tmp.x + side, tmp.y + (portrait ? -0.6 : 0), tmp.z);
       desired.set(tmp.x + side + pointerStore.x * 0.25, tmp.y - 3.6, tmp.z + 6.2);
     } else {

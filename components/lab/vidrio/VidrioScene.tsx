@@ -14,7 +14,40 @@ import type { SceneComponentProps } from "@/components/lab/SceneStage";
 const BG = new THREE.Color("#E9EFEF");
 const pinGeo = createPinGeometry();
 
-function Glass({ tier, tint = "#ffffff", thickness = 0.6 }: { tier: SceneComponentProps["tier"]; tint?: string; thickness?: number }) {
+function Glass({
+  tier,
+  tint = "#ffffff",
+  thickness = 0.6,
+  bg = BG,
+  clear = false,
+}: {
+  tier: SceneComponentProps["tier"];
+  tint?: string;
+  thickness?: number;
+  bg?: THREE.Color;
+  clear?: boolean;
+}) {
+  if (clear) {
+    // vidrio claro sobre fondo oscuro: deja ver lo de atrás y brilla con reflejos irisados
+    return (
+      <meshPhysicalMaterial
+        color={tint}
+        transparent
+        opacity={0.28}
+        roughness={0.04}
+        metalness={0}
+        clearcoat={1}
+        clearcoatRoughness={0.02}
+        iridescence={1}
+        iridescenceIOR={1.4}
+        iridescenceThicknessMinimum={200}
+        iridescenceThicknessMaximum={600}
+        envMapIntensity={2.4}
+        depthWrite={false}
+        side={THREE.DoubleSide}
+      />
+    );
+  }
   if (tier === "full") {
     return (
       <MeshTransmissionMaterial
@@ -30,7 +63,7 @@ function Glass({ tier, tint = "#ffffff", thickness = 0.6 }: { tier: SceneCompone
         distortionScale={0.4}
         temporalDistortion={0.05}
         color={tint}
-        background={BG}
+        background={bg}
       />
     );
   }
@@ -110,7 +143,24 @@ function Pin({ at, delay = 0, scale = 0.1, color = "#12302F", glass, tier }: { a
 
 type Obj = { node: ReactNode; pos: [number, number, number]; rot: [number, number, number]; speed: number; depth: number };
 
-function GlassObjects({ tier, away }: { tier: SceneComponentProps["tier"]; away: boolean }) {
+export function GlassObjects({
+  tier,
+  away,
+  bg = BG,
+  cap = "#12302F",
+  tints = ["#ffffff", "#DFF1EE", "#F7E3D8", "#ffffff"],
+  layout,
+  clear = false,
+}: {
+  tier: SceneComponentProps["tier"];
+  away: boolean;
+  bg?: THREE.Color;
+  cap?: string;
+  tints?: [string, string, string, string];
+  /** posiciones propias por objeto (anillo, gota, frasco, esfera); null lo oculta */
+  layout?: Array<[number, number, number] | null>;
+  clear?: boolean;
+}) {
   const group = useRef<THREE.Group>(null);
   const { size } = useThree();
   const portrait = size.width < size.height;
@@ -120,7 +170,7 @@ function GlassObjects({ tier, away }: { tier: SceneComponentProps["tier"]; away:
       node: (
         <mesh>
           <torusGeometry args={[0.9, 0.28, 48, 120]} />
-          <Glass tier={tier} tint="#ffffff" thickness={0.8} />
+          <Glass tier={tier} tint={tints[0]} thickness={0.8} bg={bg} clear={clear} />
         </mesh>
       ),
       pos: [portrait ? -2.4 : -5.6, portrait ? 2.6 : 1.4, 2.2],
@@ -133,7 +183,7 @@ function GlassObjects({ tier, away }: { tier: SceneComponentProps["tier"]; away:
       node: (
         <mesh>
           <capsuleGeometry args={[0.42, 1.0, 16, 48]} />
-          <Glass tier={tier} tint="#DFF1EE" thickness={1.4} />
+          <Glass tier={tier} tint={tints[1]} thickness={1.4} bg={bg} clear={clear} />
         </mesh>
       ),
       pos: [portrait ? 2.4 : 0.6, portrait ? 3.2 : 2.6, 2.8],
@@ -146,11 +196,11 @@ function GlassObjects({ tier, away }: { tier: SceneComponentProps["tier"]; away:
       node: (
         <group>
           <RoundedBox args={[1.1, 1.5, 0.7]} radius={0.22} smoothness={6}>
-            <Glass tier={tier} tint="#F7E3D8" thickness={1.6} />
+            <Glass tier={tier} tint={tints[2]} thickness={1.6} bg={bg} clear={clear} />
           </RoundedBox>
           <mesh position={[0, 0.98, 0]}>
             <cylinderGeometry args={[0.26, 0.26, 0.42, 40]} />
-            <meshPhysicalMaterial color="#12302F" roughness={0.3} clearcoat={1} />
+            <meshPhysicalMaterial color={cap} roughness={0.3} metalness={0.6} clearcoat={1} />
           </mesh>
         </group>
       ),
@@ -163,7 +213,7 @@ function GlassObjects({ tier, away }: { tier: SceneComponentProps["tier"]; away:
       node: (
         <mesh>
           <sphereGeometry args={[0.55, 64, 64]} />
-          <Glass tier={tier} tint="#ffffff" thickness={1.1} />
+          <Glass tier={tier} tint={tints[3]} thickness={1.1} bg={bg} clear={clear} />
         </mesh>
       ),
       pos: [portrait ? -2.0 : -4.6, portrait ? -2.0 : -2.6, 4.2],
@@ -172,7 +222,10 @@ function GlassObjects({ tier, away }: { tier: SceneComponentProps["tier"]; away:
       depth: 2.9,
     },
   ];
-  const items = tier === "full" ? objs : objs.slice(0, 3);
+  const placed = layout
+    ? objs.flatMap((o, i) => (layout[i] ? [{ ...o, pos: layout[i] as [number, number, number] }] : []))
+    : objs;
+  const items = tier === "full" ? placed : placed.slice(0, 3);
   const refs = useRef<Array<THREE.Group | null>>([]);
   const start = useRef<number | null>(null);
 

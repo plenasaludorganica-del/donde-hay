@@ -3,9 +3,9 @@
 import { PROVINCIAS, TRATAMIENTOS, CENTRO_DEMO, listaEnProsa, mensajeWhatsApp } from "@/lib/lab/data";
 import type { LabSearch } from "./useLabSearch";
 
-type Props = { s: LabSearch; className?: string; compactChips?: boolean };
+type Props = { s: LabSearch; className?: string; compactChips?: boolean; legend?: string };
 
-export function SearchPanel({ s, className = "", compactChips = false }: Props) {
+export function SearchPanel({ s, className = "", compactChips = false, legend = "¿Qué te querés hacer?" }: Props) {
   return (
     <form
       className={`dh-search ${className}`}
@@ -16,7 +16,7 @@ export function SearchPanel({ s, className = "", compactChips = false }: Props) 
       aria-label="Buscar un centro de estética"
     >
       <fieldset className="dh-search__group">
-        <legend className="dh-search__legend">¿Qué te querés hacer?</legend>
+        <legend className="dh-search__legend">{legend}</legend>
         <div className={`dh-chips ${compactChips ? "dh-chips--scroll" : ""}`}>
           {TRATAMIENTOS.map((t) => {
             const on = s.selected.includes(t.slug);

@@ -1071,3 +1071,125 @@
   display: block;
   font-size: 24px;
 }
+
+/* ==========================================================================
+   A + B · NÁCAR Y VIDRIO
+   ========================================================================== */
+.theme--mezcla {
+  --bg: #24161f;
+  --ink: #f3ecef;
+  --muted: #c9b9c2;
+  --accent: #c9a46a;
+  --accent-ink: #dcbf8c;
+  --line: rgba(243, 236, 239, 0.16);
+  --display: var(--font-funnel-display), system-ui, sans-serif;
+  --text: var(--font-funnel-sans), system-ui, sans-serif;
+  --display-weight: 600;
+  --display-tracking: -0.04em;
+  --chip-bg: rgba(243, 236, 239, 0.05);
+  --chip-line: rgba(243, 236, 239, 0.22);
+  --chip-on-bg: #f3ecef;
+  --chip-on-ink: #24161f;
+  --chip-on-dot: #c9a46a;
+  --btn-bg: #c9a46a;
+  --btn-ink: #24161f;
+  --btn-glow: 0 12px 44px -12px rgba(201, 164, 106, 0.75);
+  --cta-bg: #e2b6be;
+  --cta-ink: #24161f;
+  --vignette: radial-gradient(120% 90% at 45% 55%, transparent 40%, rgba(16, 8, 13, 0.78) 100%);
+  --scrim: radial-gradient(60% 45% at 18% 18%, rgba(36, 22, 31, 0.78) 0%, transparent 100%);
+  --poster-line: rgba(243, 236, 239, 0.5);
+  --poster-dot: rgba(226, 182, 190, 0.55);
+  --grain: 0.08;
+  background:
+    radial-gradient(70% 55% at 40% 60%, #3a2331 0%, transparent 70%),
+    radial-gradient(50% 40% at 90% 10%, #2e1a26 0%, transparent 70%),
+    #24161f;
+}
+.topbar--end {
+  justify-content: flex-end;
+}
+.hero--mezcla {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 440px);
+  grid-template-rows: auto 1fr;
+  gap: 24px clamp(24px, 4vw, 64px);
+}
+.hero--mezcla .hero__copy {
+  grid-column: 1;
+  grid-row: 1;
+}
+.hero--mezcla .hero__title {
+  display: flex;
+  align-items: center;
+  gap: 0.14em;
+  font-size: clamp(56px, min(7.2vw, 14vh), 150px);
+  line-height: 0.9;
+  font-weight: 600;
+  letter-spacing: -0.055em;
+}
+.hero--mezcla .hero__title .logo svg {
+  width: 0.62em;
+  height: auto;
+  filter: drop-shadow(0 0.08em 0.12em rgba(0, 0, 0, 0.45));
+}
+.hero__brand {
+  padding-bottom: 0.06em;
+  background: linear-gradient(100deg, #ffffff 0%, #f3ecef 30%, #e2b6be 62%, #dcbf8c 100%);
+  -webkit-background-clip: text;
+          background-clip: text;
+  color: transparent;
+  white-space: nowrap;
+}
+.hero--mezcla .hero__lede {
+  text-shadow: 0 1px 18px rgba(36, 22, 31, 0.95), 0 0 3px rgba(36, 22, 31, 0.9);
+  max-width: 36ch;
+  margin-top: 22px;
+  font-size: clamp(18px, 1.5vw, 22px);
+  line-height: 1.4;
+  color: var(--ink);
+}
+.hero--mezcla .hero__panel {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: start;
+}
+.hero--mezcla .dh-search,
+.hero--mezcla .dh-result {
+  --panel-pad: 24px;
+  padding: var(--panel-pad);
+  border-radius: 30px;
+  background: rgba(36, 22, 31, 0.46);
+  border: 1px solid rgba(243, 236, 239, 0.14);
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+          backdrop-filter: blur(26px) saturate(150%);
+  box-shadow: 0 40px 90px -40px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.hero--mezcla .dh-search > .dh-btn--primary {
+  width: 100%;
+  min-height: 54px;
+}
+.hero--mezcla .dh-chip {
+  min-height: 36px;
+  font-size: 14.5px;
+}
+@media (max-width: 900px) {
+  .hero--mezcla {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+  }
+  .hero--mezcla .hero__copy,
+  .hero--mezcla .hero__panel {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .hero--mezcla .hero__title {
+    font-size: clamp(40px, 12.4vw, 92px);
+  }
+  .hero--mezcla .hero__lede {
+    max-width: 30ch;
+  }
+  .hero--mezcla .hero__panel {
+    margin-top: 26svh;
+  }
+}

@@ -2,6 +2,12 @@ import Link from "next/link";
 
 const DIRS = [
   {
+    href: "/lab/mezcla",
+    name: "A + B, Nácar y vidrio (elegida)",
+    desc: "La noche de Nácar con la tipografía, el panel tipo app de mapas y el vidrio de Vidrio. El título es la marca: ¿Dónde hay?",
+    swatch: "linear-gradient(120deg,#24161F 0 45%,#F3ECEF 45% 62%,#E2B6BE 62% 80%,#C9A46A 80%)",
+  },
+  {
     href: "/lab/nacar",
     name: "A, Nácar",
     desc: "Revista de belleza de noche. Argentina hecha de partículas de nácar, perlas flotando y luces doradas.",
