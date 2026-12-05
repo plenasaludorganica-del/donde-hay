@@ -1,0 +1,96 @@
+"use client";
+
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
+import { useRef } from "react";
+import * as THREE from "three";
+import { CameraRig } from "@/components/three/CameraRig";
+import { LightPool } from "@/components/lab/mezcla/MezclaScene";
+import { PearlMap, PearlPin, Pearls } from "@/components/lab/nacar/NacarScene";
+import { GlassObjects } from "@/components/lab/vidrio/VidrioScene";
+import { scrollStore } from "@/components/lab/stores";
+import type { Tier } from "@/components/lab/useCapability";
+import { useEscena } from "./estado";
+
+// lo que se ve "a través" del vidrio: un rosado lechoso, para que no se vuelva negro sobre el fondo oscuro
+const BG = new THREE.Color("#5e3d4d");
+
+export type EscenaProps = {
+  tier: Exclude<Tier, "static">;
+  onFallback: () => void;
+  onReady?: () => void;
+};
+
+/**
+ * El mapa de nácar en partículas como suelo, objetos de vidrio que lo refractan y la cámara
+ * que acompaña al buscador: se encienden luces al elegir y viaja hasta tu zona al buscar.
+ */
+function Rig({ tier }: Pick<EscenaProps, "tier">) {
+  const { luces, ubicacion, destino, centros } = useEscena();
+  const map = useRef<THREE.Group>(null);
+  const { size } = useThree();
+  const portrait = size.width < size.height;
+  // en escritorio el mapa va a la derecha, lejos del título; en el celular, al medio
+  const base: [number, number] = portrait ? [0.2, -0.5] : [2.9, -0.9];
+
+  useFrame((_, dt) => {
+    if (!map.current) return;
+    const hs = Math.min(2, scrollStore.y / window.innerHeight);
+    map.current.position.y = THREE.MathUtils.damp(map.current.position.y, base[1] + hs * (portrait ? 6 : 4), 5, dt);
+    map.current.rotation.z = THREE.MathUtils.damp(map.current.rotation.z, -0.06 + hs * 0.3, 3, dt);
+  });
+
+  const brillos = ubicacion ? [...luces, ubicacion] : luces;
+
+  return (
+    <>
+      <group ref={map} position={[base[0], base[1], 0]} rotation={[-0.46, 0, -0.06]} scale={portrait ? 0.6 : 0.82}>
+        <LightPool />
+        <PearlMap tier={tier} lights={brillos} target={destino} colorful />
+        {ubicacion && <PearlPin key={`u-${ubicacion[0]}-${ubicacion[1]}`} at={ubicacion} scale={destino ? 0.14 : 0.11} />}
+        {centros.slice(0, 3).map((c, i) => (
+          <PearlPin key={`c-${c[0]}-${c[1]}`} at={c} delay={0.5 + i * 0.15} scale={0.07} color="#C9A46A" />
+        ))}
+      </group>
+      <GlassObjects
+        tier={tier}
+        away={!!destino}
+        bg={BG}
+        cap="#C9A46A"
+        tints={["#6FD4C2", "#F3B6C6", "#F7A383", "#E6F4F6"]}
+        clear
+        layout={portrait ? [[-2.6, -0.4, 2.6], null, [2.1, -1.6, 3.4], null] : [[1.2, -3.1, 2.8], null, [5.4, 1.4, 2.6], null]}
+      />
+      <Pearls tier={tier} count={tier === "full" ? 5 : 3} />
+      <CameraRig mapRef={map} target={destino} distance={14} introFrom={[0, -16, 30]} scrollDolly={0.4} targetSide={portrait ? 0 : -2.6} />
+    </>
+  );
+}
+
+export default function EscenaInicio({ tier, onFallback, onReady }: EscenaProps) {
+  return (
+    <Canvas
+      className="escena__lienzo"
+      dpr={tier === "full" ? [1, 1.6] : [1, 1.25]}
+      camera={{ fov: 32, near: 0.1, far: 120, position: [0, -16, 30] }}
+      gl={{ antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.1 }}
+      onCreated={() => onReady?.()}
+    >
+      <PerformanceMonitor onFallback={onFallback} flipflops={3} />
+      <fog attach="fog" args={["#24161F", 22, 50]} />
+      <ambientLight intensity={0.5} />
+      <directionalLight position={[-4, 6, 8]} intensity={2} color="#FFE9D6" />
+      <pointLight position={[6, -4, 6]} intensity={30} color="#E2B6BE" />
+      <pointLight position={[-6, 4, 5]} intensity={26} color="#8CC5BC" />
+      <Environment resolution={tier === "full" ? 256 : 128}>
+        <color attach="background" args={["#3a2331"]} />
+        <Lightformer form="rect" intensity={6} color="#FFF4EC" position={[0, 6, 4]} scale={[14, 4, 1]} />
+        <Lightformer form="rect" intensity={5} color="#FFF4EC" position={[0, -2, 8]} scale={[3, 12, 1]} />
+        <Lightformer form="ring" intensity={4} color="#8CC5BC" position={[-6, 0, 2]} scale={5} />
+        <Lightformer form="rect" intensity={3} color="#F2C6B0" position={[0, -6, 3]} scale={[10, 3, 1]} />
+        <Lightformer form="rect" intensity={3} color="#C9A46A" position={[6, -2, 2]} scale={[4, 9, 1]} />
+      </Environment>
+      <Rig tier={tier} />
+    </Canvas>
+  );
+}

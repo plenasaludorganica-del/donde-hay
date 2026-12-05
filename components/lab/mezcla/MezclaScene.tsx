@@ -43,7 +43,7 @@ const poolFragment = /* glsl */ `
 `;
 
 /** Luz suave debajo del mapa: hace que las partículas se vean flotando sobre algo. */
-function LightPool() {
+export function LightPool() {
   const mat = useRef<THREE.ShaderMaterial>(null);
   const uniforms = useMemo(() => ({ uTime: { value: 0 }, uDim: { value: 1 } }), []);
   useFrame((state) => {

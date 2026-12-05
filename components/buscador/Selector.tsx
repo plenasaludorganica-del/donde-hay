@@ -10,12 +10,13 @@ type Props = {
   indice: Indice;
   elegidos: string[];
   onAlternar: (slug: string) => void;
+  rubro: RubroSlug;
+  onRubro: (r: RubroSlug) => void;
 };
 
 /** Todo lo que se puede buscar, por rubro y categoría, con un filtro por palabra. */
-export function Selector({ catalogo, indice, elegidos, onAlternar }: Props) {
+export function Selector({ catalogo, indice, elegidos, onAlternar, rubro, onRubro }: Props) {
   const id = useId();
-  const [rubro, setRubro] = useState<RubroSlug>(catalogo[0]?.slug ?? "servicios");
   const [filtro, setFiltro] = useState("");
   const q = normalizar(filtro);
 
@@ -52,7 +53,7 @@ export function Selector({ catalogo, indice, elegidos, onAlternar }: Props) {
             aria-controls={`${id}-panel`}
             className="sel__tab"
             onClick={() => {
-              setRubro(r.slug);
+              onRubro(r.slug);
               setFiltro("");
             }}
           >

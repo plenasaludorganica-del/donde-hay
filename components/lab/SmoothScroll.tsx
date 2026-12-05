@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { pointerStore, scrollStore } from "./stores";
+import { lenisStore, pointerStore, scrollStore } from "./stores";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -20,6 +20,8 @@ export function SmoothScroll() {
       scrollStore.y = window.scrollY;
       scrollStore.progress = window.scrollY / max;
       document.documentElement.style.setProperty("--sp", scrollStore.progress.toFixed(4));
+      // cuánto se bajó respecto de la primera pantalla (0 a 1)
+      document.documentElement.style.setProperty("--hs", Math.min(1, window.scrollY / window.innerHeight).toFixed(4));
     };
 
     if (!reduced) {
@@ -29,6 +31,7 @@ export function SmoothScroll() {
         update();
         ScrollTrigger.update();
       });
+      lenisStore.lenis = lenis;
       gsap.ticker.add(tick);
       gsap.ticker.lagSmoothing(0);
     }
@@ -64,6 +67,7 @@ export function SmoothScroll() {
     return () => {
       gsap.ticker.remove(tick);
       lenis?.destroy();
+      lenisStore.lenis = null;
       window.removeEventListener("scroll", update);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("deviceorientation", onTilt);

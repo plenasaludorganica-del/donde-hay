@@ -63,9 +63,10 @@ export function useLabMotion(root: RefObject<HTMLElement | null>) {
         const tl = gsap.timeline({
           scrollTrigger: { trigger: section, start: "top top", end: `+=${items.length * 70}%`, pin: true, scrub: 0.8 },
         });
+        // cada paso: entra, queda quieto y nítido un rato, y sale con un fundido corto
         items.forEach((item, i) => {
-          if (i > 0) tl.fromTo(item, { autoAlpha: 0, yPercent: 40, filter: "blur(8px)" }, { autoAlpha: 1, yPercent: 0, filter: "blur(0px)", duration: 1 }, i);
-          if (i < items.length - 1) tl.to(item, { autoAlpha: 0, yPercent: -40, filter: "blur(8px)", duration: 1 }, i + 0.75);
+          if (i > 0) tl.fromTo(item, { autoAlpha: 0, yPercent: 40, filter: "blur(8px)" }, { autoAlpha: 1, yPercent: 0, filter: "blur(0px)", duration: 0.5 }, i * 1.5 - 0.3);
+          if (i < items.length - 1) tl.to(item, { autoAlpha: 0, yPercent: -40, filter: "blur(8px)", duration: 0.5 }, i * 1.5 + 1);
         });
       });
 
@@ -73,7 +74,7 @@ export function useLabMotion(root: RefObject<HTMLElement | null>) {
         gsap.fromTo(
           el,
           { clipPath: "inset(18% 12% 18% 12% round 28px)" },
-          { clipPath: "inset(0% 0% 0% 0% round 0px)", ease: "none", scrollTrigger: { trigger: el, start: "top 90%", end: "top 25%", scrub: true } },
+          { clipPath: "inset(-14% -6% -14% -6% round 0px)", ease: "none", scrollTrigger: { trigger: el, start: "top 95%", end: "top 45%", scrub: true } },
         );
       });
 

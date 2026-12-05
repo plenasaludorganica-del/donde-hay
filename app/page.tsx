@@ -1,20 +1,53 @@
 import Link from "next/link";
 import { Buscador } from "@/components/buscador/Buscador";
+import { Atajos, Indice } from "@/components/escena/Atajos";
+import { Cine } from "@/components/escena/Cine";
+import { Escenario } from "@/components/escena/Escenario";
 import { LogoMezcla } from "@/components/lab/Logos";
 import { obtenerCatalogo, obtenerProvincias } from "@/lib/datos";
+import { listaEnProsa } from "@/lib/texto";
 import "./inicio.css";
 
-// La home cinematográfica (3D, scroll) llega en la fase 3: esta es la versión funcional del buscador.
+// lo más buscado, como acceso directo desde la portada
+const ATAJOS = [
+  "pestanas",
+  "unas",
+  "depilacion",
+  "cejas",
+  "faciales",
+  "peluqueria",
+  "medicina-estetica",
+  "perfumeria",
+  "insumos-de-unas",
+];
+
+const PASOS = [
+  {
+    titulo: "Elegí todo lo que te querés hacer o comprar.",
+    texto: "Sumá varias cosas a la misma búsqueda: servicios, tratamientos y productos.",
+  },
+  { titulo: "Decinos dónde estás.", texto: "Con tu ubicación, o eligiendo provincia y localidad." },
+  {
+    titulo: "Escribile por WhatsApp.",
+    texto: "El mensaje ya sale armado con lo que elegiste. Solo tenés que pedir turno.",
+  },
+];
+
 export default async function Inicio() {
   const [catalogo, provincias] = await Promise.all([obtenerCatalogo(), obtenerProvincias()]);
+  const categorias = catalogo.flatMap((r) => r.categorias);
+  const atajos = ATAJOS.map((slug) => categorias.find((c) => c.slug === slug))
+    .filter((c) => !!c)
+    .map((c) => ({ slug: c.slug, nombre: c.nombre }));
+  const indice = categorias.map((c) => ({
+    slug: c.slug,
+    nombre: c.nombre,
+    detalle: listaEnProsa([...c.opciones.slice(0, 4).map((o) => o.nombre.toLowerCase()), "más"]),
+  }));
 
   return (
-    <div className="inicio">
-      <div className="fondo" aria-hidden>
-        <span className="fondo__luz fondo__luz--agua" />
-        <span className="fondo__luz fondo__luz--durazno" />
-        <span className="fondo__luz fondo__luz--rosa" />
-      </div>
+    <Cine>
+      <Escenario />
 
       <a className="saltar" href="#buscador">
         Ir al buscador
@@ -31,13 +64,33 @@ export default async function Inicio() {
 
       <main>
         <section className="portada" aria-labelledby="titulo">
-          <h1 id="titulo" className="portada__titulo">
-            <LogoMezcla size={64} word={false} />
-            <span className="portada__marca">¿Dónde hay?</span>
-          </h1>
-          <p className="portada__bajada">
-            Elegí todo lo que te querés hacer, o lo que salís a comprar, y te mostramos el lugar más cerca que lo
-            tiene todo: pestañas, uñas, depilación, faciales, peluquería, perfumería, insumos y mucho más.
+          <div className="portada__contenido" data-hero-exit>
+            <h1 id="titulo" className="portada__titulo">
+              <LogoMezcla size={120} word={false} />
+              <span className="portada__marca">¿Dónde hay?</span>
+            </h1>
+            <p className="portada__bajada">
+              Tratamientos, servicios y productos de belleza. Buscá lo que necesitás y te mostramos dónde hay, cerca
+              tuyo.
+            </p>
+          </div>
+          <div className="portada__atajos">
+            <p className="portada__atajos-titulo">Empezá por acá</p>
+            <Atajos items={atajos} />
+            <a href="#buscador" className="portada__mas">
+              Ver todo lo que podés buscar
+            </a>
+          </div>
+        </section>
+
+        <section className="manifiesto" aria-label="Qué es Dónde Hay">
+          <p className="manifiesto__titulo" data-reveal="lines">
+            Láser a la mañana, uñas al mediodía y pestañas antes de cenar. O todo junto, en el mismo lugar y a pocas
+            cuadras.
+          </p>
+          <p className="manifiesto__texto">
+            Elegís todo lo que te querés hacer y te mostramos el lugar más cerca que hace todo. Si nadie lo hace todo
+            junto, te armamos el combo con los más cercanos. También perfumerías, maquillaje e insumos.
           </p>
         </section>
 
@@ -45,14 +98,41 @@ export default async function Inicio() {
           <Buscador catalogo={catalogo} provincias={provincias} />
         </section>
 
-        <section id="sumate" className="sumate" aria-labelledby="sumate-titulo">
-          <h2 id="sumate-titulo" className="sumate__titulo">
-            ¿Tenés un centro de estética, un salón o un local de belleza?
+        <section className="pasos" data-steps aria-labelledby="pasos-titulo">
+          <h2 id="pasos-titulo" className="sr-only">
+            Cómo funciona
           </h2>
-          <p className="sumate__texto">
-            Muy pronto vas a poder sumarlo desde acá, gratis: estéticas, peluquerías, barberías, spas, consultorios de
-            medicina y kinesiología estética, perfumerías y casas de insumos.
-          </p>
+          <ol className="pasos__pila">
+            {PASOS.map((p, i) => (
+              <li key={p.titulo} className="pasos__item" data-step>
+                <span className="pasos__num" aria-hidden>
+                  {i + 1}
+                </span>
+                <h3 className="pasos__titulo">{p.titulo}</h3>
+                <p className="pasos__texto">{p.texto}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="indice" aria-labelledby="indice-titulo">
+          <h2 id="indice-titulo" className="indice__titulo" data-reveal="lines">
+            Todo lo que podés buscar
+          </h2>
+          <p className="indice__bajada">Tocá una categoría y la sumamos a tu búsqueda.</p>
+          <Indice items={indice} />
+        </section>
+
+        <section id="sumate" className="sumate" aria-labelledby="sumate-titulo" data-scale-in>
+          <div className="sumate__caja">
+            <h2 id="sumate-titulo" className="sumate__titulo" data-reveal="lines">
+              ¿Tenés un centro, un salón o un local de belleza?
+            </h2>
+            <p className="sumate__texto">
+              Muy pronto vas a poder sumarlo desde acá, gratis: estéticas, peluquerías, barberías, spas, consultorios de
+              medicina y kinesiología estética, perfumerías y casas de insumos.
+            </p>
+          </div>
         </section>
       </main>
 
@@ -60,6 +140,6 @@ export default async function Inicio() {
         <LogoMezcla size={22} />
         <p>Hecho en Argentina para encontrar dónde hay, cerca tuyo.</p>
       </footer>
-    </div>
+    </Cine>
   );
 }

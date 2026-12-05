@@ -45,7 +45,7 @@ export async function obtenerProvincias(): Promise<Provincia[]> {
   cacheLife("days");
   cacheTag("geografia");
 
-  const { data, error } = await supabasePublico().from("provincias").select("id, slug, nombre").order("orden");
+  const { data, error } = await supabasePublico().from("provincias").select("id, slug, nombre, lat, lng").order("orden");
   if (error) throw error;
   return [...data].sort((a, b) => ordenAlfabetico.compare(a.nombre, b.nombre));
 }
@@ -57,7 +57,7 @@ export async function obtenerLocalidades(provinciaId: number): Promise<Localidad
 
   const { data, error } = await supabasePublico()
     .from("localidades")
-    .select("id, slug, nombre")
+    .select("id, slug, nombre, lat, lng")
     .eq("provincia_id", provinciaId)
     .limit(1000);
   if (error) throw error;

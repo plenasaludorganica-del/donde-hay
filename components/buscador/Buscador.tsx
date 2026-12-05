@@ -1,8 +1,10 @@
 "use client";
 
-import { useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { buscar } from "@/app/acciones";
-import type { Provincia, Resultado, Rubro } from "@/lib/tipos";
+import { actualizarEscena, EVENTO_ELEGIR, irA } from "@/components/escena/estado";
+import { project } from "@/lib/geo/project";
+import type { Provincia, Resultado, Rubro, RubroSlug } from "@/lib/tipos";
 import { enFrase } from "@/lib/texto";
 import { indexar, resumen } from "./indice";
 import { Resultados } from "./Resultados";
@@ -11,11 +13,19 @@ import { Ubicacion, type Ubic } from "./Ubicacion";
 
 const MAX = 30;
 
+/** Mezcla estable: el mismo pedido enciende siempre las mismas luces. */
+function semilla(texto: string) {
+  let h = 2166136261;
+  for (let i = 0; i < texto.length; i++) h = Math.imul(h ^ texto.charCodeAt(i), 16777619);
+  return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0) / 4294967296);
+}
+
 type Props = { catalogo: Rubro[]; provincias: Provincia[] };
 
 export function Buscador({ catalogo, provincias }: Props) {
   const indice = useMemo(() => indexar(catalogo), [catalogo]);
   const [elegidos, setElegidos] = useState<string[]>([]);
+  const [rubro, setRubro] = useState<RubroSlug>(catalogo[0]?.slug ?? "servicios");
   const [ubic, setUbic] = useState<Ubic | null>(null);
   const [resultado, setResultado] = useState<{ data: Resultado; elegidos: string[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -23,20 +33,52 @@ export function Buscador({ catalogo, provincias }: Props) {
   const resRef = useRef<HTMLElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
+  function sumar(prev: string[], slug: string) {
+    const e = indice.get(slug);
+    if (!e) return prev;
+    // si elige una opción de una categoría ya elegida entera, pasa a esa sola opción
+    let next = prev.filter((s) => s !== e.categoria);
+    // si elige la categoría entera, saca las opciones sueltas de esa categoría
+    if (e.esCategoria) next = next.filter((s) => indice.get(s)?.categoria !== slug);
+    if (next.length >= MAX) return prev;
+    return [...next, slug];
+  }
+
   function alternar(slug: string) {
     setError(null);
-    setElegidos((prev) => {
-      if (prev.includes(slug)) return prev.filter((s) => s !== slug);
-      const e = indice.get(slug);
-      if (!e) return prev;
-      // si elige una opción de una categoría ya elegida entera, pasa a esa sola opción
-      let next = prev.filter((s) => s !== e.categoria);
-      // si elige la categoría entera, saca las opciones sueltas de esa categoría
-      if (e.esCategoria) next = next.filter((s) => indice.get(s)?.categoria !== slug);
-      if (next.length >= MAX) return prev;
-      return [...next, slug];
-    });
+    setElegidos((prev) => (prev.includes(slug) ? prev.filter((s) => s !== slug) : sumar(prev, slug)));
   }
+
+  // los atajos del inicio y el índice piden sumar algo: lo sumamos y mostramos dónde quedó
+  useEffect(() => {
+    const alPedir = (ev: Event) => {
+      const slug = (ev as CustomEvent<string>).detail;
+      const e = indice.get(slug);
+      if (!e) return;
+      setError(null);
+      setElegidos((prev) => (prev.includes(slug) ? prev : sumar(prev, slug)));
+      setRubro(e.rubro);
+      requestAnimationFrame(() => requestAnimationFrame(() => irA(document.getElementById(`cat-${e.categoria}`), -24)));
+    };
+    window.addEventListener(EVENTO_ELEGIR, alPedir);
+    return () => window.removeEventListener(EVENTO_ELEGIR, alPedir);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [indice]);
+
+  // la escena 3D acompaña: luces al elegir, un pin donde estás
+  useEffect(() => {
+    const conCoords = provincias.filter((p) => p.lat != null && p.lng != null);
+    const azar = semilla([...elegidos].sort().join(","));
+    const orden = conCoords.map((p) => ({ p, k: azar() })).sort((a, b) => a.k - b.k);
+    const n = elegidos.length ? Math.min(orden.length, 10, 4 + elegidos.length * 3) : 0;
+    actualizarEscena({ luces: orden.slice(0, n).map(({ p }) => project(p.lat!, p.lng!)) });
+  }, [elegidos, provincias]);
+
+  useEffect(() => {
+    const lat = ubic?.lat ?? ubic?.localidad.lat;
+    const lng = ubic?.lng ?? ubic?.localidad.lng;
+    actualizarEscena({ ubicacion: lat != null && lng != null ? project(lat, lng) : null, destino: null, centros: [] });
+  }, [ubic]);
 
   function lanzarBusqueda() {
     setError(null);
@@ -57,9 +99,15 @@ export function Buscador({ catalogo, provincias }: Props) {
         return;
       }
       setResultado({ data: r.data, elegidos: terminos });
+      // la cámara viaja hasta tu zona y se encienden los lugares encontrados
+      const lat = ubic.lat ?? ubic.localidad.lat;
+      const lng = ubic.lng ?? ubic.localidad.lng;
+      actualizarEscena({
+        destino: lat != null && lng != null ? project(lat, lng) : null,
+        centros: r.data.centros.map((c) => project(c.lat, c.lng)),
+      });
       requestAnimationFrame(() => {
-        const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        resRef.current?.scrollIntoView({ behavior: quieto ? "auto" : "smooth", block: "start" });
+        irA(resRef.current);
         resRef.current?.focus({ preventScroll: true });
       });
     });
@@ -79,7 +127,7 @@ export function Buscador({ catalogo, provincias }: Props) {
             ¿Qué te querés hacer o qué estás buscando?
           </h2>
           <p className="buscador__ayuda">Tocá todo lo que necesites. Te buscamos un lugar que haga todo junto.</p>
-          <Selector catalogo={catalogo} indice={indice} elegidos={elegidos} onAlternar={alternar} />
+          <Selector catalogo={catalogo} indice={indice} elegidos={elegidos} onAlternar={alternar} rubro={rubro} onRubro={setRubro} />
         </div>
 
         <aside className="buscador__panel" aria-label="Tu búsqueda" ref={panelRef}>
@@ -150,7 +198,7 @@ export function Buscador({ catalogo, provincias }: Props) {
             className="btn btn--buscar"
             onClick={() => {
               if (listo) lanzarBusqueda();
-              else panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+              else irA(panelRef.current);
             }}
             disabled={buscando}
           >

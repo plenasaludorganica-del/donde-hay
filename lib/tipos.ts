@@ -4,8 +4,9 @@ export type Opcion = { slug: string; nombre: string; palabras: string };
 export type Categoria = { slug: string; nombre: string; rubro: RubroSlug; opciones: Opcion[] };
 export type Rubro = { slug: RubroSlug; nombre: string; bajada: string; categorias: Categoria[] };
 
-export type Provincia = { id: number; slug: string; nombre: string };
-export type Localidad = { id: number; slug: string; nombre: string };
+/** lat y lng vienen cuando se leen de la tabla (sirven para ubicar el punto en el mapa 3D) */
+export type Provincia = { id: number; slug: string; nombre: string; lat?: number; lng?: number };
+export type Localidad = { id: number; slug: string; nombre: string; lat?: number; lng?: number };
 export type LugarCercano = Localidad & { provincia: Provincia };
 
 /** Lo que elige la persona: una opción puntual o una categoría completa (cualquiera de sus opciones). */
