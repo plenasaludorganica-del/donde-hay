@@ -21,8 +21,11 @@ export function SceneStage({
   Scene,
   lights,
   target,
+  aurora = false,
 }: {
   variant: "nacar" | "vidrio" | "cera";
+  /** fondo de luces de color en capas, detrás del 3D */
+  aurora?: boolean;
   Scene: ComponentType<SceneComponentProps>;
   lights: Array<[number, number]>;
   target: [number, number] | null;
@@ -33,6 +36,15 @@ export function SceneStage({
 
   return (
     <div className={`stage stage--${variant}`} aria-hidden={live ? true : undefined} data-tier={tier ?? "pending"}>
+      {aurora && (
+        <div className="aurora">
+          <span className="aurora__blob aurora__blob--aqua" />
+          <span className="aurora__blob aurora__blob--peach" />
+          <span className="aurora__blob aurora__blob--rose" />
+          <span className="aurora__blob aurora__blob--ice" />
+          <span className="aurora__floor" />
+        </div>
+      )}
       <MapPoster variant={variant} className={`stage__poster ${ready ? "is-hidden" : ""}`} />
       {live && (
         <div className={`stage__canvas ${ready ? "is-ready" : ""}`}>

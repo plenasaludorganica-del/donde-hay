@@ -32,6 +32,7 @@ const vertex = /* glsl */ `
   varying float vGlow;
   varying float vRand;
   varying float vFocus;
+  varying vec2 vPos;
 
   float easeOutCubic(float t) { return 1.0 - pow(1.0 - t, 3.0); }
 
@@ -52,6 +53,7 @@ const vertex = /* glsl */ `
     p.z += glow * 0.12;
     vGlow = glow;
     vRand = aRand;
+    vPos = position.xy;
 
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
@@ -62,9 +64,11 @@ const vertex = /* glsl */ `
 const fragment = /* glsl */ `
   uniform float uTime;
   uniform float uDim;
+  uniform float uColorful;
   varying float vGlow;
   varying float vRand;
   varying float vFocus;
+  varying vec2 vPos;
 
   void main() {
     vec2 c = gl_PointCoord - 0.5;
@@ -75,6 +79,13 @@ const fragment = /* glsl */ `
     float h = fract(vRand * 3.0 + uTime * 0.03);
     vec3 nacre = mix(vec3(0.95, 0.92, 0.94), vec3(0.89, 0.71, 0.75), smoothstep(0.2, 0.8, h));
     nacre = mix(nacre, vec3(0.79, 0.64, 0.42), smoothstep(0.75, 1.0, h) * 0.6);
+    // versión con color: verde agua al norte, durazno al sur, nácar en el medio
+    vec3 aqua = vec3(0.55, 0.85, 0.80);
+    vec3 peach = vec3(1.0, 0.78, 0.66);
+    float lat = smoothstep(-4.5, 4.5, vPos.y + sin(vPos.x * 1.7 + uTime * 0.25) * 0.9);
+    vec3 tint = mix(peach, aqua, lat);
+    float band = smoothstep(0.15, 0.55, fract(vRand * 5.0 + uTime * 0.02));
+    nacre = mix(nacre, mix(nacre, tint, 0.85), uColorful * band);
     vec3 gold = vec3(1.0, 0.84, 0.55);
     vec3 col = mix(nacre, gold, clamp(vGlow, 0.0, 1.0));
     col += vec3(1.0, 0.95, 0.9) * vFocus * 0.6;
@@ -83,7 +94,12 @@ const fragment = /* glsl */ `
   }
 `;
 
-export function PearlMap({ tier, lights, target }: Pick<SceneProps, "tier" | "lights" | "target">) {
+export function PearlMap({
+  tier,
+  lights,
+  target,
+  colorful = false,
+}: Pick<SceneProps, "tier" | "lights" | "target"> & { colorful?: boolean }) {
   const count = tier === "full" ? 26000 : 12000;
   const { gl } = useThree();
   const geo = useMemo(() => {
@@ -124,8 +140,9 @@ export function PearlMap({ tier, lights, target }: Pick<SceneProps, "tier" | "li
       uLights: { value: Array.from({ length: MAX_LIGHTS }, () => new THREE.Vector3(0, 0, 0)) },
       uFocus: { value: new THREE.Vector3(0, 0, 0) },
       uDim: { value: 1 },
+      uColorful: { value: colorful ? 1 : 0 },
     }),
-    [gl],
+    [gl, colorful],
   );
 
   const mat = useRef<THREE.ShaderMaterial>(null);

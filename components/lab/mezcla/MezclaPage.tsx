@@ -20,7 +20,7 @@ export default function MezclaPage() {
   return (
     <main ref={root} className="theme theme--mezcla">
       <SmoothScroll />
-      <SceneStage variant="nacar" Scene={MezclaScene} lights={s.lights} target={s.target} />
+      <SceneStage variant="nacar" Scene={MezclaScene} lights={s.lights} target={s.target} aurora />
 
       <header className="topbar topbar--end">
         <a className="topbar__link" href="#sumar">
@@ -57,7 +57,8 @@ export default function MezclaPage() {
           { name: "Nácar", hex: "#F3ECEF", ink: "#24161F" },
           { name: "Rosa polvo", hex: "#E2B6BE", ink: "#24161F" },
           { name: "Oro viejo", hex: "#C9A46A", ink: "#24161F" },
-          { name: "Malva humo", hex: "#9A8792", ink: "#24161F" },
+          { name: "Verde agua", hex: "#8CC5BC", ink: "#24161F" },
+          { name: "Durazno", hex: "#F2C6B0", ink: "#24161F" },
         ]}
         display="Funnel Display"
         text="Funnel Sans"

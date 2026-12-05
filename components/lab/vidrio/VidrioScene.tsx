@@ -32,8 +32,10 @@ function Glass({
     return (
       <meshPhysicalMaterial
         color={tint}
+        emissive={tint}
+        emissiveIntensity={0.55}
         transparent
-        opacity={0.28}
+        opacity={0.34}
         roughness={0.04}
         metalness={0}
         clearcoat={1}

@@ -19,6 +19,7 @@ export function SmoothScroll() {
       const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       scrollStore.y = window.scrollY;
       scrollStore.progress = window.scrollY / max;
+      document.documentElement.style.setProperty("--sp", scrollStore.progress.toFixed(4));
     };
 
     if (!reduced) {
