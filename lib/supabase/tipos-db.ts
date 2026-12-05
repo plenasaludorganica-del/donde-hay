@@ -78,6 +78,10 @@ export type Database = {
           provincia_nombre: string;
         }[];
       };
+      paginas_seo: { Args: never; Returns: { termino: string; localidad: string; actualizado: string }[] };
+      centros_seo: { Args: never; Returns: { slug: string; actualizado: string }[] };
+      pagina_seo: { Args: { p_termino: string; p_localidad: string }; Returns: Json };
+      ficha_centro: { Args: { p_slug: string }; Returns: Json };
       sumarse_lista_espera: {
         Args: { p_nombre: string; p_whatsapp: string; p_terminos: string[]; p_localidad_id: number };
         Returns: undefined;

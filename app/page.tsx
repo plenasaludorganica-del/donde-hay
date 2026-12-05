@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Buscador } from "@/components/buscador/Buscador";
 import { Atajos, Indice } from "@/components/escena/Atajos";
@@ -5,6 +6,7 @@ import { Cine } from "@/components/escena/Cine";
 import { Escenario } from "@/components/escena/Escenario";
 import { LogoMezcla } from "@/components/lab/Logos";
 import { obtenerCatalogo, obtenerProvincias } from "@/lib/datos";
+import { absoluta, jsonLd, NOMBRE_SITIO, OG_BASE } from "@/lib/sitio";
 import { listaEnProsa } from "@/lib/texto";
 import "./inicio.css";
 
@@ -33,6 +35,25 @@ const PASOS = [
   },
 ];
 
+const DESCRIPCION =
+  "Tratamientos, servicios y productos de belleza en Argentina. Elegí todo lo que necesitás y te mostramos dónde hay, cerca tuyo, con WhatsApp para pedir turno.";
+
+export const metadata: Metadata = {
+  title: { absolute: "Dónde Hay · Belleza cerca tuyo, todo en un mismo lugar" },
+  description: DESCRIPCION,
+  alternates: { canonical: "/" },
+  openGraph: { ...OG_BASE, title: "¿Dónde hay?", description: DESCRIPCION, url: "/" },
+};
+
+const SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: NOMBRE_SITIO,
+  url: absoluta("/"),
+  inLanguage: "es-AR",
+  description: DESCRIPCION,
+};
+
 export default async function Inicio() {
   const [catalogo, provincias] = await Promise.all([obtenerCatalogo(), obtenerProvincias()]);
   const categorias = catalogo.flatMap((r) => r.categorias);
@@ -47,6 +68,7 @@ export default async function Inicio() {
 
   return (
     <Cine>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(SCHEMA) }} />
       <Escenario />
 
       <a className="saltar" href="#buscador">
