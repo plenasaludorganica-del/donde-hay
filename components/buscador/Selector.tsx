@@ -45,7 +45,8 @@ export function Selector({ catalogo, indice, elegidos, onAlternar, rubro, onRubr
   }, [catalogo, indice, q, rubro]);
 
   const elegido = (slug: string) => elegidos.includes(slug);
-  const conElegidos = (cat: string) => elegidos.some((s) => s === cat || indice.get(s)?.categoria === cat);
+  const conElegidos = (c: Categoria) =>
+    elegidos.some((s) => s === c.slug || indice.get(s)?.categoria === c.slug || c.opciones.some((o) => o.slug === s));
 
   const chips = (c: Categoria) => (
     <div className="sel__chips">
@@ -131,7 +132,7 @@ export function Selector({ catalogo, indice, elegidos, onAlternar, rubro, onRubr
             ))
           : visibles.map((c) => {
               const abierto = abierta === c.slug;
-              const marcada = conElegidos(c.slug);
+              const marcada = conElegidos(c);
               return (
                 <section key={c.slug} id={`cat-${c.slug}`} className={`pestana${abierto ? " pestana--abierta" : ""}`}>
                   <h3 className="pestana__cabeza">

@@ -16,20 +16,37 @@ export async function obtenerCatalogo(): Promise<Rubro[]> {
     db.from("rubros").select("slug, nombre, bajada").order("orden"),
     db
       .from("categorias")
-      .select("slug, nombre, rubro, orden, tratamientos(slug, nombre, palabras, orden, activo)")
+      .select("id, slug, nombre, rubro, orden, tratamientos(slug, nombre, palabras, orden, activo, tambien_en)")
       .order("orden"),
   ]);
   if (rubros.error) throw rubros.error;
   if (categorias.error) throw categorias.error;
 
+  type Fila = (typeof categorias.data)[number]["tratamientos"][number];
+  const opcion = (t: Fila, prestada = false) => ({
+    slug: t.slug,
+    nombre: t.nombre,
+    palabras: t.palabras,
+    ...(prestada ? { prestada: true } : {}),
+  });
+  // opciones de otra categoría que también se muestran en esta (van primero, en su orden)
+  const prestadas = new Map<number, Fila[]>();
+  for (const c of categorias.data) {
+    for (const t of c.tratamientos) {
+      if (!t.activo) continue;
+      for (const id of t.tambien_en ?? []) prestadas.set(id, [...(prestadas.get(id) ?? []), t]);
+    }
+  }
+
+  const porOrden = (a: Fila, b: Fila) => a.orden - b.orden;
   const cats: Categoria[] = categorias.data.map((c) => ({
     slug: c.slug,
     nombre: c.nombre,
     rubro: c.rubro as RubroSlug,
-    opciones: [...c.tratamientos]
-      .filter((t) => t.activo)
-      .sort((a, b) => a.orden - b.orden)
-      .map((t) => ({ slug: t.slug, nombre: t.nombre, palabras: t.palabras })),
+    opciones: [
+      ...[...(prestadas.get(c.id) ?? [])].sort(porOrden).map((t) => opcion(t, true)),
+      ...c.tratamientos.filter((t) => t.activo).sort(porOrden).map((t) => opcion(t)),
+    ],
   }));
 
   return rubros.data.map((r) => ({

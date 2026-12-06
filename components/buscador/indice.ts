@@ -27,6 +27,8 @@ export function indexar(catalogo: Rubro[]): Indice {
         claves: normalizar(c.nombre),
       });
       for (const o of c.opciones) {
+        // una opción que se muestra en dos categorías se indexa con la suya propia
+        if (o.prestada) continue;
         indice.set(o.slug, {
           slug: o.slug,
           nombre: o.nombre,
@@ -35,6 +37,14 @@ export function indexar(catalogo: Rubro[]): Indice {
           categoria: c.slug,
           claves: normalizar(`${o.nombre} ${o.palabras} ${c.nombre}`),
         });
+      }
+    }
+  }
+  for (const r of catalogo) {
+    for (const c of r.categorias) {
+      for (const o of c.opciones) {
+        const e = o.prestada ? indice.get(o.slug) : undefined;
+        if (e) e.claves += ` ${normalizar(c.nombre)}`;
       }
     }
   }

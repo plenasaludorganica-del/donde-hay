@@ -1,6 +1,7 @@
 export type RubroSlug = "servicios" | "productos";
 
-export type Opcion = { slug: string; nombre: string; palabras: string };
+/** `prestada`: la opción es de otra categoría y se muestra también en esta (es la misma opción). */
+export type Opcion = { slug: string; nombre: string; palabras: string; prestada?: boolean };
 export type Categoria = { slug: string; nombre: string; rubro: RubroSlug; opciones: Opcion[] };
 export type Rubro = { slug: RubroSlug; nombre: string; bajada: string; categorias: Categoria[] };
 

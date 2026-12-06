@@ -59,6 +59,7 @@ export type Database = {
         palabras: string;
         orden: number;
         activo: boolean;
+        tambien_en: number[];
       }, [
           {
             foreignKeyName: "tratamientos_categoria_id_fkey";
