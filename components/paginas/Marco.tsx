@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LogoMezcla } from "@/components/lab/Logos";
+import { MAIL_CONTACTO } from "@/lib/sitio";
 
 /** Ícono de WhatsApp (el de la marca, en un solo color). */
 export function IconoWhatsApp() {
@@ -58,6 +59,7 @@ export function Marco({ children }: { children: ReactNode }) {
         <nav className="pagina__pie-links" aria-label="Para centros">
           <Link href="/sumate">Sumá tu centro</Link>
           <Link href="/mi-local">Mi local</Link>
+          <a href={`mailto:${MAIL_CONTACTO}`}>{MAIL_CONTACTO}</a>
         </nav>
       </footer>
     </div>

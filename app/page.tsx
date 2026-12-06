@@ -9,7 +9,7 @@ import { Novedades } from "@/components/escena/Novedades";
 import { Revista, type Nota } from "@/components/escena/Revista";
 import { LogoMezcla } from "@/components/lab/Logos";
 import { obtenerCatalogo, obtenerHerramientas, obtenerNovedades, obtenerProvincias } from "@/lib/datos";
-import { absoluta, jsonLd, NOMBRE_SITIO, OG_BASE } from "@/lib/sitio";
+import { absoluta, jsonLd, MAIL_CONTACTO, NOMBRE_SITIO, OG_BASE } from "@/lib/sitio";
 import { listaEnProsa } from "@/lib/texto";
 import "./inicio.css";
 
@@ -252,6 +252,9 @@ export default async function Inicio() {
       <footer className="pie">
         <LogoMezcla size={22} />
         <p>Hecho en Argentina para encontrar dónde hay, cerca tuyo.</p>
+        <p>
+          Contacto: <a href={`mailto:${MAIL_CONTACTO}`}>{MAIL_CONTACTO}</a>
+        </p>
       </footer>
     </Cine>
   );

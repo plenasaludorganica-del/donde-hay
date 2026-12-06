@@ -6,6 +6,7 @@ import { FormCentro } from "@/components/centro/FormCentro";
 import { Herramientas } from "@/components/mi-local/Herramientas";
 import { DIAS, type DatosCentro } from "@/lib/centro-datos";
 import { obtenerCatalogo, obtenerHerramientas, obtenerLocalidades, obtenerProvincias } from "@/lib/datos";
+import { MAIL_CONTACTO } from "@/lib/sitio";
 import { exigirCuenta } from "@/lib/supabase/sesion";
 import { borrarMiCentro, guardarMiCentro, salirLocal } from "./acciones";
 
@@ -89,8 +90,8 @@ async function Panel({ searchParams }: { searchParams: PageProps<"/mi-local">["s
         <section className="milocal__vacio">
           <h2 className="milocal__subtitulo">Todavía no hay un centro con tu mail</h2>
           <p>
-            Si ya sumaste tu centro con otro mail, creá la cuenta con ese mail. Si todavía no lo sumaste, hacelo ahora: es
-            gratis y te queda en esta cuenta.
+            Si ya sumaste tu centro con otro mail, creá la cuenta con ese mail o escribinos a {MAIL_CONTACTO} y lo pasamos a
+            esta cuenta. Si todavía no lo sumaste, hacelo ahora: es gratis y te queda en esta cuenta.
           </p>
           <Link href="/sumate" className="btn btn--oro">
             Sumar mi centro
@@ -164,7 +165,7 @@ async function Editor({ centro: c, varios }: { centro: CentroMio; varios: boolea
             ? "La gente ya lo encuentra en Dónde Hay. Lo que cambies acá se ve al toque."
             : c.estado === "pendiente"
               ? "Lo estamos revisando. Cuando esté aprobado aparece en Dónde Hay. Mientras, podés corregir lo que quieras."
-              : "Tu centro no está publicado. Corregí los datos y guardá: lo volvemos a revisar."}
+              : `Tu centro no está publicado. Corregí los datos y guardá: lo volvemos a revisar. Si tenés dudas, escribinos a ${MAIL_CONTACTO}.`}
         </p>
         {c.estado === "aprobado" && (
           <Link href={`/centro/${c.slug}`} className="btn btn--linea" target="_blank">

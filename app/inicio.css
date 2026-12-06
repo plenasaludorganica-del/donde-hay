@@ -1233,6 +1233,12 @@ html[data-portada="pasada"] .inicio .arriba {
   font-size: 18px;
   color: var(--ink);
 }
+.pie a {
+  color: var(--ink);
+  font-weight: 600;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
 
 /* ---------- celular ---------- */
 @media (max-width: 900px) {

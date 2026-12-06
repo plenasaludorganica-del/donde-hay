@@ -14,6 +14,8 @@ const crudo = process.env.NEXT_PUBLIC_SITIO_URL || process.env.URL || "http://lo
 export const SITIO_URL = new URL(crudo).origin;
 export const SE_INDEXA = Boolean(process.env.NEXT_PUBLIC_SITIO_URL);
 export const NOMBRE_SITIO = "Dónde Hay";
+/** Mail de contacto: consultas y pedidos de corrección o baja de datos (Ley 25.326). */
+export const MAIL_CONTACTO = "proyeccia.ar@gmail.com";
 
 /** URL absoluta para una ruta del sitio ("/unas/rosario" → "https://…/unas/rosario"). */
 export function absoluta(ruta: string) {

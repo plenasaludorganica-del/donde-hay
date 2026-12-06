@@ -4,6 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { localidadesDe } from "@/app/acciones";
 import { CLAVE_MIN, DIAS, MAIL, validarCentro, type Campo, type DatosCentro, type Dia } from "@/lib/centro-datos";
 import { MAX_FOTOS, urlFoto } from "@/lib/fotos";
+import { MAIL_CONTACTO } from "@/lib/sitio";
 import { normalizar } from "@/lib/texto";
 import type { Localidad, Provincia, Rubro } from "@/lib/tipos";
 import { comprimirFoto, crearRepartidor, subirFoto } from "./fotos-navegador";
@@ -708,7 +709,8 @@ export function FormCentro({ modo, catalogo, provincias, inicial, localidadesIni
               <span>
                 Soy responsable del centro y acepto que Dónde Hay publique estos datos (nombre, profesional, WhatsApp,
                 Instagram, dirección, horarios, fotos y descripción) para que la gente lo encuentre. Puedo pedir que los
-                corrijan o los saquen cuando quiera, como indica la Ley 25.326 de Protección de Datos Personales.
+                corrijan o los saquen cuando quiera (desde Mi local o escribiendo a {MAIL_CONTACTO}), como indica la Ley
+                25.326 de Protección de Datos Personales.
               </span>
             </label>
           </>
