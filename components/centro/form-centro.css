@@ -4,8 +4,9 @@
 .formc {
   display: grid;
   gap: 28px;
-  --campo-bg: rgba(243, 236, 239, 0.06);
-  --error: #ffb4a8;
+  /* la página que lo contiene puede pasar sus colores (la pública es clara, el panel oscuro) */
+  --campo-bg: var(--campo, rgba(var(--ink-rgb, 243, 236, 239), 0.06));
+  --error: var(--error-texto, #ffb4a8);
 }
 .formc em {
   font-style: normal;
@@ -69,7 +70,7 @@
   width: 100%;
   min-height: 48px;
   padding: 11px 14px;
-  border: 1px solid rgba(243, 236, 239, 0.28);
+  border: 1px solid rgba(var(--ink-rgb, 243, 236, 239), 0.28);
   border-radius: 12px;
   background: var(--campo-bg);
   color: var(--ink);
@@ -92,7 +93,7 @@
   background-repeat: no-repeat;
 }
 .formc select option {
-  background: #2e1d28;
+  background: var(--campo-opcion, #2e1d28);
   color: var(--ink);
 }
 .formc select:disabled {
@@ -100,7 +101,7 @@
 }
 .formc input::placeholder,
 .formc textarea::placeholder {
-  color: rgba(205, 190, 199, 0.72);
+  color: var(--campo-guia, rgba(205, 190, 199, 0.72));
 }
 .formc input:focus-visible,
 .formc select:focus-visible,
@@ -152,7 +153,7 @@
   color: var(--ink);
 }
 .formc__boton--suave:hover:not(:disabled) {
-  background: rgba(243, 236, 239, 0.08);
+  background: rgba(var(--ink-rgb, 243, 236, 239), 0.08);
 }
 .formc__boton:disabled {
   opacity: 0.55;
@@ -393,14 +394,14 @@
   place-items: center;
   min-height: 72px;
   padding: 14px;
-  border: 1px dashed rgba(243, 236, 239, 0.4);
+  border: 1px dashed rgba(var(--ink-rgb, 243, 236, 239), 0.4);
   border-radius: 14px;
   color: var(--gold-ink);
   font-weight: 600;
   cursor: pointer;
 }
 .formc__subir:hover {
-  background: rgba(243, 236, 239, 0.05);
+  background: rgba(var(--ink-rgb, 243, 236, 239), 0.05);
 }
 .formc__subir input {
   position: absolute;

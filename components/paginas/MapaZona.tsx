@@ -46,11 +46,11 @@ export function MapaZona({
       <svg className="mapa__zona" viewBox="0 0 400 400" role="img" aria-label={`Mapa de la zona de ${nombre} con los lugares numerados`}>
         <defs>
           <radialGradient id="mapa-fondo" cx="50%" cy="50%" r="50%">
-            <stop offset="0" stopColor="#4a2c3d" />
-            <stop offset="1" stopColor="#2a1924" />
+            <stop offset="0" stopColor="#fbf7f3" />
+            <stop offset="1" stopColor="#efe2d8" />
           </radialGradient>
           <pattern id="mapa-puntos" width="9" height="9" patternUnits="userSpaceOnUse">
-            <circle cx="4.5" cy="4.5" r="1" fill="rgba(226,182,190,0.28)" />
+            <circle cx="4.5" cy="4.5" r="1" fill="rgba(154,78,98,0.2)" />
           </pattern>
           <radialGradient id="mapa-perla" cx="35%" cy="30%" r="70%">
             <stop offset="0" stopColor="#ffffff" />
@@ -62,7 +62,7 @@ export function MapaZona({
         <circle cx={C} cy={C} r={RADIO + 18} fill="url(#mapa-puntos)" />
         {[0.5, 1].map((f) => (
           <g key={f}>
-            <circle cx={C} cy={C} r={RADIO * f} fill="none" stroke="rgba(243,236,239,0.22)" strokeDasharray="2 5" />
+            <circle cx={C} cy={C} r={RADIO * f} fill="none" stroke="rgba(43,27,37,0.22)" strokeDasharray="2 5" />
             <text x={C} y={C - RADIO * f - 6} textAnchor="middle" className="mapa__km">
               {(R * f).toLocaleString("es-AR", { maximumFractionDigits: 1 })} km
             </text>
@@ -70,7 +70,7 @@ export function MapaZona({
         ))}
         {/* la localidad: una perla (en la ficha, el centro en dorado) */}
         <circle cx={C} cy={C} r="18" fill={unico ? "rgba(201,164,106,0.25)" : "rgba(140,197,188,0.18)"} />
-        <circle cx={C} cy={C} r={unico ? 10 : 7.5} fill={unico ? "#c9a46a" : "url(#mapa-perla)"} stroke={unico ? "#24161f" : "none"} strokeWidth="2" />
+        <circle cx={C} cy={C} r={unico ? 10 : 7.5} fill={unico ? "#c9a46a" : "url(#mapa-perla)"} stroke={unico ? "#24161f" : "rgba(43,27,37,0.4)"} strokeWidth={unico ? 2 : 1} />
         <text x={C} y={C + 34} textAnchor="middle" className="mapa__lugar">
           {nombre}
         </text>
@@ -89,7 +89,7 @@ export function MapaZona({
         })}
       </svg>
       <svg className="mapa__pais" viewBox={VB} role="img" aria-label={`${nombre} en el mapa de la Argentina`}>
-        <path d={PAIS} fill="#4f3445" stroke="rgba(243,236,239,0.7)" strokeWidth="0.03" />
+        <path d={PAIS} fill="#e2b6be" stroke="rgba(43,27,37,0.35)" strokeWidth="0.03" />
         <circle cx={px} cy={-py} r="0.3" fill="rgba(201,164,106,0.4)" />
         <circle cx={px} cy={-py} r="0.13" fill="#c9a46a" />
       </svg>

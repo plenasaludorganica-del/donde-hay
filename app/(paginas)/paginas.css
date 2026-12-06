@@ -4,14 +4,22 @@
    ========================================================================== */
 
 .pagina {
-  --bg: #24161f;
-  --ink: #f3ecef;
-  --muted: #cdbec7;
+  /* la misma paleta clara de la home: crema, ciruela, oro y verde agua */
+  --bg: #f5efe8;
+  --ink: #2b1b25;
+  --ink-rgb: 43, 27, 37;
+  --muted: #6b5562;
   --gold: #c9a46a;
-  --gold-ink: #dcbf8c;
+  --gold-ink: #85602b;
   --aqua: #8cc5bc;
-  --line: rgba(243, 236, 239, 0.16);
-  --glass: linear-gradient(160deg, rgba(58, 35, 49, 0.7), rgba(36, 22, 31, 0.6) 55%, rgba(18, 48, 47, 0.5));
+  --aqua-ink: #2f6f66;
+  --line: rgba(43, 27, 37, 0.14);
+  --glass: linear-gradient(160deg, rgba(255, 255, 255, 0.78), rgba(250, 245, 240, 0.62) 55%, rgba(234, 244, 241, 0.58));
+  /* para el formulario de alta */
+  --campo: rgba(255, 255, 255, 0.66);
+  --campo-opcion: #fbf7f3;
+  --campo-guia: #7d6873;
+  --error-texto: #a3352a;
   --display: var(--font-funnel-display), system-ui, sans-serif;
   --text: var(--font-funnel-sans), system-ui, sans-serif;
   --pad: clamp(18px, 4.2vw, 64px);
@@ -21,19 +29,19 @@
   font-family: var(--text);
   font-size: 17px;
   line-height: 1.55;
-  color-scheme: dark;
+  color-scheme: light;
   background:
-    radial-gradient(70% 50% at 0% 0%, rgba(28, 70, 68, 0.75), transparent 70%),
-    radial-gradient(60% 45% at 100% 8%, rgba(226, 182, 190, 0.22), transparent 70%),
-    radial-gradient(80% 60% at 100% 100%, rgba(242, 198, 176, 0.12), transparent 70%),
+    radial-gradient(70% 50% at 0% 0%, rgba(140, 197, 188, 0.28), transparent 70%),
+    radial-gradient(60% 45% at 100% 8%, rgba(226, 182, 190, 0.32), transparent 70%),
+    radial-gradient(80% 60% at 100% 100%, rgba(242, 198, 176, 0.3), transparent 70%),
     var(--bg);
 }
 .pagina ::selection {
   background: var(--gold);
-  color: var(--bg);
+  color: var(--ink);
 }
 .pagina :focus-visible {
-  outline: 2px solid var(--aqua);
+  outline: 2px solid var(--aqua-ink);
   outline-offset: 3px;
 }
 .pagina a {
@@ -98,14 +106,14 @@
   padding: 9px 16px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: rgba(243, 236, 239, 0.05);
+  background: rgba(var(--ink-rgb), 0.05);
   font-size: 15px;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
 }
 .pagina__buscar:hover {
-  background: rgba(243, 236, 239, 0.12);
+  background: rgba(var(--ink-rgb), 0.12);
 }
 .pagina__pie {
   display: flex;
@@ -216,12 +224,12 @@
   grid-template-columns: auto minmax(0, 1fr);
   gap: 16px;
   padding: 22px 22px 22px 18px;
-  border: 1px solid rgba(243, 236, 239, 0.14);
+  border: 1px solid rgba(var(--ink-rgb), 0.14);
   border-radius: 24px;
   background: var(--glass);
   box-shadow:
     0 30px 80px -50px rgba(140, 197, 188, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
 }
 .lugar__num {
   display: grid;
@@ -230,7 +238,7 @@
   height: 34px;
   border-radius: 50%;
   background: var(--gold);
-  color: var(--bg);
+  color: var(--ink);
   font-family: var(--display);
   font-weight: 700;
 }
@@ -262,7 +270,7 @@
 .sello {
   padding: 3px 10px;
   border-radius: 999px;
-  background: rgba(243, 236, 239, 0.1);
+  background: rgba(var(--ink-rgb), 0.1);
   font-size: 13px;
   font-weight: 600;
 }
@@ -272,7 +280,7 @@
 }
 .sello--ejemplo {
   background: rgba(140, 197, 188, 0.18);
-  color: #bfe3dd;
+  color: var(--aqua-ink);
 }
 .lugar__donde {
   color: var(--muted);
@@ -306,22 +314,23 @@
   background: #a6d6ce;
 }
 .btn--linea {
-  background: rgba(243, 236, 239, 0.06);
-  box-shadow: inset 0 0 0 1px rgba(243, 236, 239, 0.28);
+  background: rgba(var(--ink-rgb), 0.06);
+  box-shadow: inset 0 0 0 1px rgba(var(--ink-rgb), 0.28);
 }
 .btn--linea:hover {
-  background: rgba(243, 236, 239, 0.13);
+  background: rgba(var(--ink-rgb), 0.13);
 }
 .btn--oro {
   min-height: 52px;
   padding: 0 26px;
   background: var(--gold);
-  color: var(--bg) !important;
+  color: var(--ink) !important;
   font-family: var(--display);
   font-size: 18px;
+  box-shadow: 0 14px 44px -14px rgba(201, 164, 106, 0.8);
 }
 .btn--oro:hover {
-  background: var(--gold-ink);
+  background: #d8b77f;
 }
 
 /* ---------- mapa liviano ---------- */
@@ -340,10 +349,10 @@
   right: 0;
   width: 15%;
   height: auto;
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 6px 14px rgba(43, 27, 37, 0.22));
 }
 .mapa__km {
-  fill: rgba(243, 236, 239, 0.62);
+  fill: rgba(var(--ink-rgb), 0.62);
   font-family: var(--text);
   font-size: 12px;
 }
@@ -387,8 +396,8 @@
   display: inline-block;
   padding: 8px 14px;
   border-radius: 999px;
-  background: rgba(243, 236, 239, 0.06);
-  box-shadow: inset 0 0 0 1px rgba(243, 236, 239, 0.18);
+  background: rgba(var(--ink-rgb), 0.06);
+  box-shadow: inset 0 0 0 1px rgba(var(--ink-rgb), 0.18);
   color: var(--muted);
   font-size: 15px;
 }
@@ -519,7 +528,7 @@
   background:
     radial-gradient(80% 120% at 100% 0%, rgba(242, 198, 176, 0.35), transparent 60%),
     radial-gradient(70% 120% at 0% 100%, rgba(140, 197, 188, 0.4), transparent 60%),
-    #3a2331;
+    #efe3da;
 }
 .llamado__titulo {
   font-family: var(--display);

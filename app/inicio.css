@@ -870,6 +870,21 @@ html[data-portada="pasada"] .inicio .arriba {
   margin-top: 6px !important;
   color: var(--muted);
 }
+.res__sumate {
+  margin-top: 28px !important;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+.res__falta > .res__sumate {
+  margin-top: 22px !important;
+}
+.res__sumate a {
+  color: var(--gold-ink);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 
 .tarjeta {
   display: grid;
@@ -1174,6 +1189,11 @@ html[data-portada="pasada"] .inicio .arriba {
   }
   .res__lista > li {
     grid-column: span 12;
+  }
+  /* la barra fija vive adentro del buscador: la sección sube por encima de las de abajo
+     para que ningún objeto flotante de otra sección la tape */
+  .seccion-buscador {
+    z-index: 3;
   }
   .barra-movil {
     position: fixed;

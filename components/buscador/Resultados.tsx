@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { Ref } from "react";
 import { distanciaEnTexto, enFrase, linkComoLlegar, linkInstagram, linkWhatsApp, listaEnProsa, mensajeWhatsApp } from "@/lib/texto";
 import type { CentroResultado, Resultado } from "@/lib/tipos";
@@ -76,6 +77,7 @@ export function Resultados({ resultado, elegidos, indice, ref }: Props) {
                 que={listaEnProsa(faltan.map((t) => enFrase(t.nombre)))}
                 lugar={lugar}
               />
+              <Sumate lugar={lugar} />
             </div>
           )}
         </>
@@ -90,9 +92,19 @@ export function Resultados({ resultado, elegidos, indice, ref }: Props) {
             {NADA}
           </h2>
           <ListaEspera terminos={elegidos} localidadId={localidad.id} que={queBusca} lugar={lugar} />
+          <Sumate lugar={lugar} />
         </div>
       )}
     </section>
+  );
+}
+
+/** Donde todavía falta, invitamos a los centros de la zona a sumarse. */
+function Sumate({ lugar }: { lugar: string }) {
+  return (
+    <p className="res__sumate">
+      ¿Tenés un centro en {lugar}? <Link href="/sumate">Sumalo gratis</Link> y que te encuentren.
+    </p>
   );
 }
 
