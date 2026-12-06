@@ -10,6 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [combos, centros] = await Promise.all([obtenerCombinaciones(), obtenerCentrosPublicados()]);
   return [
     { url: absoluta("/"), changeFrequency: "weekly", priority: 1 },
+    { url: absoluta("/sumate"), changeFrequency: "monthly", priority: 0.5 },
     ...combos.map((c) => ({
       url: absoluta(`/${c.termino}/${c.localidad}`),
       lastModified: new Date(c.actualizado),

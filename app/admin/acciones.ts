@@ -1,0 +1,204 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { refresh, updateTag } from "next/cache";
+import type { RespuestaEnvio } from "@/components/centro/FormCentro";
+import { slugDe, validarCentro, type DatosCentro } from "@/lib/centro-datos";
+import { BUCKET_FOTOS } from "@/lib/fotos";
+import { exigirAdmin, supabaseSesion } from "@/lib/supabase/sesion";
+
+// Todas las acciones del panel verifican que sea la admin; la base lo vuelve a controlar (RLS).
+
+const UUID = /^[0-9a-f-]{36}$/;
+const ESTADOS = ["pendiente", "aprobado", "rechazado"] as const;
+type Estado = (typeof ESTADOS)[number];
+
+/* ------------------------------------------------------------------ sesión */
+
+export async function ingresar(_prev: string | null, form: FormData): Promise<string | null> {
+  const email = String(form.get("email") ?? "").trim();
+  const clave = String(form.get("clave") ?? "");
+  if (!email || !clave) return "Completá el mail y la contraseña.";
+
+  const db = await supabaseSesion();
+  const { data, error } = await db.auth.signInWithPassword({ email, password: clave });
+  if (error || !data.user) return "El mail o la contraseña no coinciden.";
+
+  const { data: fila } = await db.from("admins").select("user_id").eq("user_id", data.user.id).maybeSingle();
+  if (!fila) {
+    await db.auth.signOut();
+    return "Esta cuenta no tiene permiso para entrar al panel.";
+  }
+  redirect("/admin");
+}
+
+export async function salir() {
+  const db = await supabaseSesion();
+  await db.auth.signOut();
+  redirect("/admin/ingresar");
+}
+
+/* ------------------------------------------------------------------ centros */
+
+export async function cambiarEstado(id: string, estado: Estado) {
+  if (!UUID.test(id) || !ESTADOS.includes(estado)) return;
+  const { db } = await exigirAdmin();
+  const { error } = await db.from("centros").update({ estado }).eq("id", id);
+  if (error) throw new Error("No se pudo cambiar el estado.");
+  updateTag("centros");
+}
+
+export async function alternarMarca(id: string, campo: "destacado" | "verificado", valor: boolean) {
+  if (!UUID.test(id) || (campo !== "destacado" && campo !== "verificado")) return;
+  const { db } = await exigirAdmin();
+  const { error } = await db
+    .from("centros")
+    .update(campo === "destacado" ? { destacado: valor } : { verificado: valor })
+    .eq("id", id);
+  if (error) throw new Error("No se pudo guardar.");
+  updateTag("centros");
+}
+
+/** Misma forma que el alta (datos, extra); en el panel no hay consentimiento ni trampa. */
+export async function guardarCentro(id: string, input: DatosCentro): Promise<RespuestaEnvio> {
+  if (!UUID.test(id)) return { ok: false, error: "Centro inválido." };
+  const { db } = await exigirAdmin();
+  const v = validarCentro(input);
+  if (!v.ok) return v;
+  const c = v.datos;
+
+  const [{ data: antes }, { data: loc }, { data: trats }] = await Promise.all([
+    db.from("centros").select("fotos").eq("id", id).maybeSingle(),
+    db.from("localidades").select("id").eq("id", c.localidadId).eq("provincia_id", input.provinciaId as number).maybeSingle(),
+    db.from("tratamientos").select("id, slug").in("slug", c.tratamientos),
+  ]);
+  if (!antes) return { ok: false, error: "No encontramos el centro." };
+  if (!loc) return { ok: false, error: "Elegí la provincia y la localidad.", campo: "localidadId" };
+  if (!trats || trats.length !== c.tratamientos.length) {
+    return { ok: false, error: "Revisá la lista de tratamientos.", campo: "tratamientos" };
+  }
+
+  const { error } = await db
+    .from("centros")
+    .update({
+      nombre: c.nombre,
+      profesional: c.profesional,
+      whatsapp: c.whatsapp,
+      instagram: c.instagram,
+      direccion: c.direccion,
+      localidad_id: c.localidadId,
+      lat: c.lat,
+      lng: c.lng,
+      horarios: c.horarios,
+      fotos: c.fotos,
+      descripcion: c.descripcion,
+    })
+    .eq("id", id);
+  if (error) return { ok: false, error: "No se pudo guardar. Revisá los datos." };
+
+  // tratamientos: sacar los que ya no están y sumar los nuevos
+  const ids = trats.map((t) => t.id);
+  const quitar = await db
+    .from("centro_tratamientos")
+    .delete()
+    .eq("centro_id", id)
+    .not("tratamiento_id", "in", `(${ids.join(",")})`);
+  const sumar = await db
+    .from("centro_tratamientos")
+    .upsert(
+      ids.map((tratamiento_id) => ({ centro_id: id, tratamiento_id })),
+      { onConflict: "centro_id,tratamiento_id", ignoreDuplicates: true },
+    );
+  if (quitar.error || sumar.error) return { ok: false, error: "Se guardaron los datos pero no los tratamientos. Probá de nuevo." };
+
+  // fotos que sacó: se borran de Storage
+  const sacadas = (antes.fotos ?? []).filter((f) => !c.fotos.includes(f) && !/^https?:/.test(f));
+  if (sacadas.length) await db.storage.from(BUCKET_FOTOS).remove(sacadas);
+
+  updateTag("centros");
+  return { ok: true, mensaje: "Guardado." };
+}
+
+export async function borrarCentro(id: string) {
+  if (!UUID.test(id)) return;
+  const { db } = await exigirAdmin();
+  const { data } = await db.from("centros").select("fotos, estado").eq("id", id).maybeSingle();
+  if (!data) redirect("/admin");
+  const { error } = await db.from("centros").delete().eq("id", id);
+  if (error) throw new Error("No se pudo borrar el centro.");
+  const fotos = (data.fotos ?? []).filter((f) => !/^https?:/.test(f));
+  if (fotos.length) await db.storage.from(BUCKET_FOTOS).remove(fotos);
+  updateTag("centros");
+  redirect(`/admin?estado=${data.estado}`);
+}
+
+/* ------------------------------------------------------------------ lista de espera */
+
+export async function marcarAvisado(id: number, valor: boolean) {
+  if (!Number.isInteger(id)) return;
+  const { db } = await exigirAdmin();
+  await db.from("lista_espera").update({ avisado: valor }).eq("id", id);
+  refresh();
+}
+
+export async function borrarEspera(id: number) {
+  if (!Number.isInteger(id)) return;
+  const { db } = await exigirAdmin();
+  await db.from("lista_espera").delete().eq("id", id);
+  refresh();
+}
+
+/* ------------------------------------------------------------------ tratamientos */
+
+function slugTratamiento(nombre: string) {
+  return slugDe(nombre, "x").replace(/-x$/, "");
+}
+
+export async function crearTratamiento(_prev: string | null, form: FormData): Promise<string | null> {
+  const nombre = String(form.get("nombre") ?? "").replace(/\s+/g, " ").trim();
+  const palabras = String(form.get("palabras") ?? "").replace(/\s+/g, " ").trim().slice(0, 400);
+  const categoriaId = Number(form.get("categoria"));
+  if (nombre.length < 2 || nombre.length > 80) return "Escribí el nombre (de 2 a 80 letras).";
+  if (!Number.isInteger(categoriaId) || categoriaId <= 0) return "Elegí la categoría.";
+
+  const { db } = await exigirAdmin();
+  const slug = slugTratamiento(nombre);
+  const [{ data: existe }, { data: ultimo }] = await Promise.all([
+    db.from("tratamientos").select("id").eq("slug", slug).maybeSingle(),
+    db.from("tratamientos").select("orden").eq("categoria_id", categoriaId).order("orden", { ascending: false }).limit(1).maybeSingle(),
+  ]);
+  if (existe) return `Ya hay uno que se llama así (${slug}).`;
+  const { data: cat } = await db.from("categorias").select("id").eq("slug", slug).maybeSingle();
+  if (cat) return "Ese nombre ya lo usa una categoría.";
+
+  const { error } = await db
+    .from("tratamientos")
+    .insert({ nombre, slug, palabras, categoria_id: categoriaId, orden: (ultimo?.orden ?? 0) + 1, activo: true });
+  if (error) return "No se pudo crear. Probá de nuevo.";
+  updateTag("catalogo");
+  updateTag("centros");
+  return null;
+}
+
+export async function editarTratamiento(_prev: string | null, form: FormData): Promise<string | null> {
+  const id = Number(form.get("id"));
+  const nombre = String(form.get("nombre") ?? "").replace(/\s+/g, " ").trim();
+  const palabras = String(form.get("palabras") ?? "").replace(/\s+/g, " ").trim().slice(0, 400);
+  if (!Number.isInteger(id)) return "Tratamiento inválido.";
+  if (nombre.length < 2 || nombre.length > 80) return "Escribí el nombre (de 2 a 80 letras).";
+  const { db } = await exigirAdmin();
+  const { error } = await db.from("tratamientos").update({ nombre, palabras }).eq("id", id);
+  if (error) return "No se pudo guardar.";
+  updateTag("catalogo");
+  updateTag("centros");
+  return "Guardado.";
+}
+
+export async function alternarTratamiento(id: number, activo: boolean) {
+  if (!Number.isInteger(id)) return;
+  const { db } = await exigirAdmin();
+  const { error } = await db.from("tratamientos").update({ activo }).eq("id", id);
+  if (error) throw new Error("No se pudo cambiar.");
+  updateTag("catalogo");
+  updateTag("centros");
+}

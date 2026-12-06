@@ -32,7 +32,15 @@ export type Database = {
         lng: number;
         poblacion: number | null;
         es_capital: boolean;
-      }>;
+      }, [
+          {
+            foreignKeyName: "localidades_provincia_id_fkey";
+            columns: ["provincia_id"];
+            isOneToOne: false;
+            referencedRelation: "provincias";
+            referencedColumns: ["id"];
+          },
+        ]>;
       rubros: Tabla<{ id: number; slug: string; nombre: string; bajada: string; orden: number }>;
       categorias: Tabla<{ id: number; slug: string; nombre: string; rubro: string; orden: number; activa: boolean }, [
           {
@@ -60,6 +68,78 @@ export type Database = {
             referencedColumns: ["id"];
           },
         ]>;
+      centros: Tabla<{
+        id: string;
+        nombre: string;
+        slug: string;
+        profesional: string | null;
+        whatsapp: string;
+        instagram: string | null;
+        direccion: string | null;
+        localidad_id: number;
+        lat: number;
+        lng: number;
+        descripcion: string | null;
+        horarios: Json;
+        fotos: string[];
+        estado: "pendiente" | "aprobado" | "rechazado";
+        destacado: boolean;
+        verificado: boolean;
+        es_ejemplo: boolean;
+        consentimiento_en: string | null;
+        creado_en: string;
+        actualizado_en: string;
+      }, [
+          {
+            foreignKeyName: "centros_localidad_id_fkey";
+            columns: ["localidad_id"];
+            isOneToOne: false;
+            referencedRelation: "localidades";
+            referencedColumns: ["id"];
+          },
+        ]>;
+      centro_tratamientos: Tabla<{ centro_id: string; tratamiento_id: number }, [
+          {
+            foreignKeyName: "centro_tratamientos_centro_id_fkey";
+            columns: ["centro_id"];
+            isOneToOne: false;
+            referencedRelation: "centros";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "centro_tratamientos_tratamiento_id_fkey";
+            columns: ["tratamiento_id"];
+            isOneToOne: false;
+            referencedRelation: "tratamientos";
+            referencedColumns: ["id"];
+          },
+        ]>;
+      lista_espera: Tabla<{
+        id: number;
+        nombre: string;
+        whatsapp: string;
+        terminos: string[];
+        provincia_id: number | null;
+        localidad_id: number | null;
+        avisado: boolean;
+        creado_en: string;
+      }, [
+          {
+            foreignKeyName: "lista_espera_localidad_id_fkey";
+            columns: ["localidad_id"];
+            isOneToOne: false;
+            referencedRelation: "localidades";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lista_espera_provincia_id_fkey";
+            columns: ["provincia_id"];
+            isOneToOne: false;
+            referencedRelation: "provincias";
+            referencedColumns: ["id"];
+          },
+        ]>;
+      admins: Tabla<{ user_id: string; creado_en: string }>;
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -86,6 +166,8 @@ export type Database = {
         Args: { p_nombre: string; p_whatsapp: string; p_terminos: string[]; p_localidad_id: number };
         Returns: undefined;
       };
+      sumar_centro: { Args: { p: Json }; Returns: string };
+      estadisticas_busquedas: { Args: { p_dias?: number }; Returns: Json };
     };
     Enums: { estado_centro: "pendiente" | "aprobado" | "rechazado" };
     CompositeTypes: { [_ in never]: never };

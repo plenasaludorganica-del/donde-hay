@@ -1,0 +1,467 @@
+/* Formulario de un centro (alta pública y edición en el panel).
+   Usa las variables de color de la página que lo contiene (.pagina o .panel). */
+
+.formc {
+  display: grid;
+  gap: 28px;
+  --campo-bg: rgba(243, 236, 239, 0.06);
+  --error: #ffb4a8;
+}
+.formc em {
+  font-style: normal;
+  color: var(--muted);
+  font-weight: 400;
+}
+.formc__grupo {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  margin: 0;
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--glass);
+}
+.formc__titulo {
+  float: left; /* hace que el legend se comporte como un título dentro de la caja */
+  width: 100%;
+  margin-bottom: 2px;
+  padding: 0;
+  font-family: var(--display);
+  font-size: clamp(22px, 2.4vw, 28px);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.formc__titulo + * {
+  clear: both;
+}
+.formc__fila {
+  display: grid;
+  align-items: start;
+  gap: 18px;
+}
+@media (min-width: 760px) {
+  .formc__fila {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.formc__campo {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  min-width: 0;
+}
+.formc__campo > label,
+.formc__campo > [id$="-wa"] {
+  font-weight: 600;
+  font-size: 15px;
+}
+.formc__campo small,
+.formc__ayuda {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.formc input:not([type="checkbox"]):not([type="file"]),
+.formc select,
+.formc textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 1px solid rgba(243, 236, 239, 0.28);
+  border-radius: 12px;
+  background: var(--campo-bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px; /* evita el zoom automático de iOS */
+}
+.formc textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+.formc select {
+  appearance: none;
+  padding-right: 40px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 20px) 50%,
+    calc(100% - 15px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+.formc select option {
+  background: #2e1d28;
+  color: var(--ink);
+}
+.formc select:disabled {
+  opacity: 0.6;
+}
+.formc input::placeholder,
+.formc textarea::placeholder {
+  color: rgba(205, 190, 199, 0.72);
+}
+.formc input:focus-visible,
+.formc select:focus-visible,
+.formc textarea:focus-visible {
+  border-color: var(--aqua);
+}
+.formc [aria-invalid="true"] {
+  border-color: var(--error) !important;
+  box-shadow: 0 0 0 1px var(--error);
+}
+
+.formc__tel {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.formc__prefijo {
+  display: grid;
+  place-items: center;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--muted);
+  font-size: 15px;
+  white-space: nowrap;
+}
+.formc .formc__area {
+  flex: 0 0 34%;
+}
+
+/* ---------- botones chicos ---------- */
+.formc__boton {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--gold-ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.formc__boton:hover:not(:disabled) {
+  background: rgba(201, 164, 106, 0.14);
+}
+.formc__boton--suave {
+  border-color: var(--line);
+  color: var(--ink);
+}
+.formc__boton--suave:hover:not(:disabled) {
+  background: rgba(243, 236, 239, 0.08);
+}
+.formc__boton:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* ---------- mapa ---------- */
+.formc__mapa {
+  display: grid;
+  gap: 10px;
+}
+.formc__mapa-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.mapa-pin {
+  height: clamp(280px, 42vw, 420px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #e9e3dc;
+  z-index: 0;
+}
+.mapa-pin .leaflet-control-attribution {
+  font-size: 11px;
+}
+.mapa-pin .leaflet-control-attribution a {
+  color: #0b4f8a;
+}
+.pin-local {
+  background: none;
+  border: 0;
+}
+.pin-local:focus-visible {
+  outline: 3px solid #1c4644;
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+.formc__aviso:empty {
+  display: none;
+}
+.formc__aviso {
+  color: var(--aqua);
+  font-size: 15px;
+}
+.formc__aviso--error {
+  color: var(--error);
+}
+
+/* ---------- tratamientos ---------- */
+.formc__elegidos {
+  display: grid;
+  gap: 8px;
+}
+.formc__elegidos-titulo {
+  font-weight: 600;
+  font-size: 15px;
+}
+.formc__elegidos ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.formc__elegidos button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  background: rgba(201, 164, 106, 0.16);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.formc__elegidos button:hover {
+  background: rgba(201, 164, 106, 0.28);
+}
+.formc__catalogo {
+  display: grid;
+  gap: 22px;
+}
+.formc__rubro {
+  display: grid;
+  gap: 8px;
+}
+.formc__rubro-nombre {
+  margin: 0;
+  color: var(--gold-ink);
+  font-family: var(--display);
+  font-size: 17px;
+  font-weight: 600;
+}
+.formc__cat {
+  border-top: 1px solid var(--line);
+}
+.formc__cat summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 2px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.formc__cat summary::-webkit-details-marker {
+  display: none;
+}
+.formc__cat summary::after {
+  content: "+";
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1;
+}
+.formc__cat[open] summary::after {
+  content: "−";
+}
+.formc__marca {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(140, 197, 188, 0.16);
+  color: var(--aqua);
+  font-size: 13px;
+  font-weight: 600;
+}
+.formc__opciones {
+  display: grid;
+  gap: 2px 18px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 640px) {
+  .formc__opciones {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1000px) {
+  .formc__opciones {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.formc__check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 40px;
+  padding: 8px 0;
+  cursor: pointer;
+  line-height: 1.35;
+}
+.formc__check input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--gold);
+}
+
+/* ---------- horarios ---------- */
+.formc__horarios {
+  display: grid;
+  gap: 10px 18px;
+}
+@media (min-width: 640px) {
+  .formc__horarios {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.formc__horario {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+  font-size: 15px;
+}
+.formc__grupo > .formc__boton {
+  justify-self: start;
+}
+
+/* ---------- fotos ---------- */
+.formc__fotos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 760px) {
+  .formc__fotos {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.formc__foto {
+  display: grid;
+  gap: 6px;
+}
+.formc__foto img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+.formc__foto-acciones {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 14px;
+}
+.formc__foto-acciones button {
+  min-height: 36px;
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.formc__foto-principal {
+  align-self: center;
+  color: var(--gold-ink);
+  font-weight: 600;
+}
+.formc__subir {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 72px;
+  padding: 14px;
+  border: 1px dashed rgba(243, 236, 239, 0.4);
+  border-radius: 14px;
+  color: var(--gold-ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+.formc__subir:hover {
+  background: rgba(243, 236, 239, 0.05);
+}
+.formc__subir input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.formc__subir:focus-within {
+  outline: 2px solid var(--aqua);
+  outline-offset: 3px;
+}
+
+/* ---------- envío ---------- */
+.formc__final {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+.formc__consentimiento {
+  max-width: 72ch;
+  font-size: 15px;
+}
+.formc__error {
+  color: var(--error);
+  font-weight: 600;
+}
+.formc__error:empty {
+  display: none;
+}
+.formc__enviar {
+  min-width: 220px;
+  min-height: 52px;
+  font-size: 17px;
+}
+.formc__enviar:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+.formc__trampa {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.formc-listo {
+  display: grid;
+  gap: 14px;
+  padding: clamp(24px, 4vw, 44px);
+  border: 1px solid var(--gold);
+  border-radius: 22px;
+  background: var(--glass);
+}
+.formc-listo__titulo {
+  font-family: var(--display);
+  font-size: clamp(26px, 3.4vw, 38px);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+.formc-listo__titulo:focus {
+  outline: none;
+}

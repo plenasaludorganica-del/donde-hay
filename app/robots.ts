@@ -5,7 +5,7 @@ import { absoluta, SE_INDEXA } from "@/lib/sitio";
 export default function robots(): MetadataRoute.Robots {
   if (!SE_INDEXA) return { rules: { userAgent: "*", disallow: "/" } };
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/lab"] },
+    rules: { userAgent: "*", allow: "/", disallow: ["/lab", "/admin"] },
     sitemap: absoluta("/sitemap.xml"),
   };
 }

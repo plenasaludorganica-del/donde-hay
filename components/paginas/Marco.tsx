@@ -55,7 +55,7 @@ export function Marco({ children }: { children: ReactNode }) {
       <footer className="pagina__pie">
         <LogoMezcla size={20} />
         <p>Tratamientos, servicios y productos de belleza, cerca tuyo.</p>
-        <Link prefetch={false} href="/#sumate">Sumá tu centro</Link>
+        <Link href="/sumate">Sumá tu centro</Link>
       </footer>
     </div>
   );

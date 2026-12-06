@@ -7,6 +7,7 @@ import { obtenerCentrosPublicados, obtenerFicha } from "@/lib/seo";
 import { absoluta, jsonLd, OG_BASE } from "@/lib/sitio";
 import { enFrase, linkComoLlegar, linkInstagram, linkWhatsApp, listaEnProsa } from "@/lib/texto";
 import type { FichaCentro } from "@/lib/tipos";
+import { urlFoto } from "@/lib/fotos";
 
 type Props = PageProps<"/centro/[slug]">;
 
@@ -74,7 +75,7 @@ export default async function FichaDelCentro({ params }: Props) {
       url: absoluta(ruta),
       telephone: `+${f.whatsapp}`,
       ...(f.descripcion ? { description: f.descripcion } : {}),
-      ...(f.fotos.length ? { image: f.fotos } : {}),
+      ...(f.fotos.length ? { image: f.fotos.map(urlFoto) } : {}),
       address: {
         "@type": "PostalAddress",
         ...(f.direccion ? { streetAddress: f.direccion } : {}),
@@ -138,9 +139,9 @@ export default async function FichaDelCentro({ params }: Props) {
       {f.fotos.length > 0 && (
         <section className="fotos" aria-label="Fotos">
           {f.fotos.map((src, i) => (
-            // las fotos las sube cada centro; se muestran tal cual
+            // las fotos las sube cada centro (Storage); se muestran tal cual
             // eslint-disable-next-line @next/next/no-img-element
-            <img key={src} src={src} alt={`${f.nombre}, foto ${i + 1}`} loading={i ? "lazy" : "eager"} />
+            <img key={src} src={urlFoto(src)} alt={`${f.nombre}, foto ${i + 1}`} loading={i ? "lazy" : "eager"} />
           ))}
         </section>
       )}

@@ -151,9 +151,12 @@ export default async function Inicio() {
               ¿Tenés un centro, un salón o un local de belleza?
             </h2>
             <p className="sumate__texto">
-              Muy pronto vas a poder sumarlo desde acá, gratis: estéticas, peluquerías, barberías, spas, consultorios de
-              medicina y kinesiología estética, perfumerías y casas de insumos.
+              Sumalo gratis y que te encuentren cuando buscan lo que hacés, cerca: estéticas, peluquerías, barberías, spas,
+              consultorios de medicina y kinesiología estética, perfumerías y casas de insumos.
             </p>
+            <Link href="/sumate" className="btn sumate__boton">
+              Sumá tu centro
+            </Link>
           </div>
         </section>
       </main>

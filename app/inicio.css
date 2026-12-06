@@ -1100,6 +1100,18 @@
   color: #3a2331;
   font-size: clamp(17px, 1.4vw, 20px);
 }
+.sumate .sumate__boton {
+  margin-top: 28px;
+  min-height: 52px;
+  padding: 0 26px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 18px;
+}
+.sumate .sumate__boton:hover {
+  background: #3a2331;
+}
 .pie {
   display: flex;
   flex-wrap: wrap;

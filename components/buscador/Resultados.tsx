@@ -5,6 +5,7 @@ import { distanciaEnTexto, enFrase, linkComoLlegar, linkInstagram, linkWhatsApp,
 import type { CentroResultado, Resultado } from "@/lib/tipos";
 import { enProsa, paraMensaje, type Indice } from "./indice";
 import { ListaEspera } from "./ListaEspera";
+import { urlFoto } from "@/lib/fotos";
 
 type Props = { resultado: Resultado; elegidos: string[]; indice: Indice; ref?: Ref<HTMLElement> };
 
@@ -121,9 +122,9 @@ function Tarjeta({
     <article className={`tarjeta${principal ? " tarjeta--principal" : ""}`} aria-label={c.nombre}>
       <div className="tarjeta__foto">
         {c.foto ? (
-          // las fotos las sube cada centro; se muestran tal cual
+          // las fotos las sube cada centro (Storage); se muestran tal cual
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={c.foto} alt="" loading="lazy" />
+          <img src={urlFoto(c.foto)} alt="" loading="lazy" />
         ) : (
           <span className="tarjeta__sin-foto" aria-hidden>
             <svg viewBox="0 0 24 32" width="34" height="44">
