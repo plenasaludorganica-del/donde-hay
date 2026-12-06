@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Buscador } from "@/components/buscador/Buscador";
 import { Atajos, Indice } from "@/components/escena/Atajos";
+import { Cartel } from "@/components/escena/Cartel";
 import { Cine } from "@/components/escena/Cine";
 import { Escenario } from "@/components/escena/Escenario";
 import { Novedades } from "@/components/escena/Novedades";
@@ -154,6 +155,7 @@ export default async function Inicio() {
               tuyo.
             </p>
           </div>
+          <Cartel />
           <div className="portada__atajos">
             <p className="portada__atajos-titulo">Empezá por acá</p>
             <Atajos items={atajos} />

@@ -288,7 +288,7 @@ html[data-portada="pasada"] .inicio .arriba {
 /* ---------- portada: una pantalla, el 3D a la derecha (arriba en el celular) ---------- */
 .portada {
   display: grid;
-  grid-template-rows: 1fr auto;
+  grid-template-rows: 1fr auto auto;
   gap: 32px;
   min-height: 100svh;
   max-width: 1440px;
@@ -1815,5 +1815,111 @@ html[data-portada="pasada"] .inicio .arriba {
   .novedades__anteriores {
     padding-top: 28px;
     border-top: 1px solid var(--line);
+  }
+}
+
+/* ---------- cartel que corre en la portada (decoración) ---------- */
+.cartel {
+  /* de lado a lado de la pantalla, aunque la portada tenga margen */
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  overflow: hidden;
+  padding: 10px 0;
+  border-block: 1px solid var(--line);
+  background: rgba(var(--bg-rgb), 0.55);
+  /* se desvanece en los bordes */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  pointer-events: none;
+  user-select: none;
+}
+.cartel__cinta {
+  display: flex;
+  width: max-content;
+  animation: cartel-corre 70s linear infinite;
+}
+.cartel__fila {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cartel__palabra {
+  display: flex;
+  align-items: center;
+  font-size: clamp(30px, 4.4vw, 62px);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+/* separador: una perlita dorada */
+.cartel__palabra::after {
+  content: "";
+  flex: none;
+  width: 0.16em;
+  height: 0.16em;
+  margin: 0 0.55em;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.cartel__palabra--0 {
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+.cartel__palabra--1 {
+  font-family: var(--font-anybody), var(--display);
+  font-weight: 800;
+  font-variation-settings: "wdth" 140;
+  text-transform: uppercase;
+  font-size: clamp(24px, 3.4vw, 48px);
+  color: var(--rose-ink);
+}
+.cartel__palabra--2 {
+  font-family: var(--font-schibsted), var(--text);
+  font-weight: 500;
+  color: var(--aqua-ink);
+}
+.cartel__palabra--3 {
+  font-family: var(--font-anybody), var(--display);
+  font-weight: 300;
+  font-variation-settings: "wdth" 60;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--gold-ink);
+}
+.cartel__palabra--4 {
+  font-family: var(--display);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--peach-ink);
+}
+.cartel__palabra--5 {
+  font-family: var(--font-schibsted), var(--text);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: clamp(20px, 2.6vw, 36px);
+  color: var(--muted);
+}
+@keyframes cartel-corre {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (max-width: 760px) {
+  .cartel__cinta {
+    animation-duration: 55s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cartel__cinta {
+    animation: none;
   }
 }
