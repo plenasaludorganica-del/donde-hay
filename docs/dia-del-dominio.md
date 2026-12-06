@@ -1,0 +1,47 @@
+# Publicación en Netlify y día del dominio
+
+## Hoy: publicar sin dominio
+
+1. En Netlify: **Add new project → Import an existing project → GitHub**, elegir `donde-hay`.
+2. **Branch to deploy:** `main`. El resto (comando de build, carpeta, versión de Node) ya lo trae `netlify.toml`: no tocar nada.
+3. En **Site configuration → Environment variables**, cargar:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+   - `NEXT_PUBLIC_SITIO_URL`: no cargarla todavía, o dejarla vacía.
+4. Publicar. El sitio queda en `https://<nombre>.netlify.app`.
+
+Mientras `NEXT_PUBLIC_SITIO_URL` esté vacía:
+
+- El sitio **no se indexa**: `robots.txt` bloquea todo y todas las páginas llevan `noindex`.
+- Los links absolutos (canonical, sitemap, vistas previas para compartir) usan la dirección de Netlify, que Netlify pasa sola en la variable `URL`.
+
+Así Google no guarda la dirección de prueba y después no aparecen páginas duplicadas.
+
+Antes de dar a conocer el sitio, revisar la lista "Antes de lanzar" de abajo.
+
+## El día del dominio
+
+1. **Comprar el dominio**, por ejemplo en NIC Argentina para un `.com.ar`.
+2. **Conectarlo en Netlify:** Domain management → Add a domain. Netlify indica qué DNS poner donde se compró (lo más simple es usar los DNS de Netlify). El certificado HTTPS se hace solo.
+3. **Elegir la dirección principal** (con o sin `www`) y marcarla como *primary domain*. Netlify redirige sola la otra y la `.netlify.app`.
+4. **Cargar la variable** en Netlify: `NEXT_PUBLIC_SITIO_URL=https://www.tudominio.com.ar`, con `https://`, sin barra al final, y la misma dirección que quedó como principal.
+5. **Volver a publicar:** Deploys → Trigger deploy → *Clear cache and deploy site*. Hace falta porque la variable se fija al compilar. Desde ese deploy el sitio se indexa.
+6. **Supabase → Authentication → URL Configuration:**
+   - Site URL: `https://www.tudominio.com.ar`
+   - Redirect URLs: sumar `https://www.tudominio.com.ar/**`
+7. **Google Search Console:**
+   - Agregar una propiedad de tipo **Dominio** con `tudominio.com.ar`.
+   - Verificarla con el registro TXT que da Google, cargado en Netlify → Domains → DNS records, o donde estén los DNS.
+   - Ir a **Sitemaps** y enviar `https://www.tudominio.com.ar/sitemap.xml`.
+8. **Comprobar:**
+   - `https://www.tudominio.com.ar/robots.txt` tiene que decir `Allow: /` y nombrar el sitemap.
+   - El código de una página no tiene que tener `noindex`.
+   - Al compartir un link por WhatsApp, la vista previa tiene que mostrar el dominio nuevo.
+
+## Antes de lanzar
+
+- Borrar los centros de ejemplo con `supabase/scripts/borrar_ejemplos.sql`.
+- Borrar las búsquedas de prueba (tabla `busquedas`).
+- Publicar un mail o canal de contacto para los pedidos de corrección o baja de datos. Lo exige la Ley 25.326 y el consentimiento de `/sumate` lo promete.
+- Entrar a `/admin` con el usuario admin y probar aprobar un centro.
+- Supabase → Authentication → Sign In / Providers: "Allow new users to sign up" apagado.

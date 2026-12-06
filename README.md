@@ -24,4 +24,10 @@ npm run dev
 
 Stack: Next.js 16 (App Router), TypeScript, Tailwind v4, React Three Fiber + drei, GSAP (ScrollTrigger, SplitText) y Lenis. Las fuentes se sirven desde el propio sitio (`app/fonts`).
 
+Copiá `.env.example` como `.env.local` y completá las variables.
+
 El contorno de Argentina (con Malvinas) se genera desde Natural Earth con `node scripts/build-argentina-geo.mjs`.
+
+## Publicación
+
+Netlify publica desde la rama `main` con la configuración de `netlify.toml`. Los pasos para publicar, y la lista para el día que se compre el dominio, están en [`docs/dia-del-dominio.md`](docs/dia-del-dominio.md).

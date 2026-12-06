@@ -1,0 +1,24 @@
+# Netlify publica siempre desde la rama main.
+# Next.js corre con el runtime de Next de Netlify (@netlify/plugin-nextjs), que Netlify
+# instala solo al detectar Next: no hace falta sumarlo a package.json.
+#
+# Variables (Netlify > Site configuration > Environment variables):
+#   NEXT_PUBLIC_SUPABASE_URL              (la carga ella)
+#   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY  (la carga ella)
+#   NEXT_PUBLIC_SITIO_URL                 (vacía hasta el día del dominio: ver docs/dia-del-dominio.md)
+# Son NEXT_PUBLIC: se fijan al compilar, así que después de cambiar una hay que volver a publicar.
+
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(self)"
