@@ -178,11 +178,12 @@
   .escena__luz {
     filter: blur(52px);
   }
+  /* entre el texto de la portada y los atajos, sin pisar ninguno (también en celulares bajitos) */
   .escena__poster {
-    height: 50svh;
+    height: min(42svh, calc(100svh - 440px));
     left: 50%;
     right: auto;
-    top: 36svh;
+    top: max(31svh, 250px);
     translate: -50% calc(var(--hs, 0) * -30svh);
   }
 }
