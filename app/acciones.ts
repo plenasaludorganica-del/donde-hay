@@ -70,26 +70,3 @@ export async function lugarCercano(lat: number, lng: number): Promise<Ok<LugarCe
     data: { id: l.id, slug: l.slug, nombre: l.nombre, provincia: { id: l.provincia_id, slug: l.provincia_slug, nombre: l.provincia_nombre } },
   };
 }
-
-export async function sumarseListaEspera(input: {
-  nombre: string;
-  whatsapp: string;
-  terminos: string[];
-  localidadId: number;
-}): Promise<Ok<null> | Falla> {
-  const terminos = terminosValidos(input?.terminos) ?? [];
-  const nombre = typeof input?.nombre === "string" ? input.nombre.trim().slice(0, 80) : "";
-  const whatsapp = typeof input?.whatsapp === "string" ? input.whatsapp.replace(/[^0-9]/g, "") : "";
-  if (!nombre) return { ok: false, error: "Contanos tu nombre." };
-  if (whatsapp.length < 8 || whatsapp.length > 15) return { ok: false, error: "Revisá el número de WhatsApp." };
-  if (!esEntero(input.localidadId)) return { ok: false, error: "Falta tu localidad." };
-
-  const { error } = await supabasePublico().rpc("sumarse_lista_espera", {
-    p_nombre: nombre,
-    p_whatsapp: whatsapp,
-    p_terminos: terminos,
-    p_localidad_id: input.localidadId,
-  });
-  if (error) return { ok: false, error: error.code === "22023" ? error.message : "No pudimos anotarte. Probá de nuevo." };
-  return { ok: true, data: null };
-}

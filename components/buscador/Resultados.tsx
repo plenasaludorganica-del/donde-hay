@@ -1,17 +1,15 @@
 "use client";
 
-import Link from "next/link";
 import type { Ref } from "react";
 import { distanciaEnTexto, enFrase, linkComoLlegar, linkInstagram, linkWhatsApp, listaEnProsa, mensajeWhatsApp } from "@/lib/texto";
 import type { CentroResultado, Resultado } from "@/lib/tipos";
 import { enProsa, paraMensaje, type Indice } from "./indice";
-import { ListaEspera } from "./ListaEspera";
+import { Difundir } from "./Difundir";
 import { urlFoto } from "@/lib/fotos";
 
 type Props = { resultado: Resultado; elegidos: string[]; indice: Indice; ref?: Ref<HTMLElement> };
 
 const COMBO = "Nadie hace todo junto cerca tuyo, así que te armamos el combo.";
-const NADA = "Todavía estamos sumando lugares en tu zona. Dejanos tu WhatsApp y te avisamos apenas haya uno.";
 
 /** Resultados según el modo. Nunca mostramos cantidades: solo los lugares. */
 export function Resultados({ resultado, elegidos, indice, ref }: Props) {
@@ -19,7 +17,8 @@ export function Resultados({ resultado, elegidos, indice, ref }: Props) {
   const lugar = localidad.nombre;
   const prosa = (slugs: string[]) =>
     listaEnProsa(slugs.map((s) => indice.get(s)).filter((e) => !!e).map((e) => enProsa(e!)));
-  const queBusca = prosa(elegidos);
+  // si ninguno de los lugares está en su ciudad, le pedimos que la difunda ahí
+  const algunoEnSuCiudad = centros.some((c) => c.localidad === lugar);
 
   return (
     <section ref={ref} className="res" aria-labelledby="res-titulo" tabIndex={-1}>
@@ -36,6 +35,7 @@ export function Resultados({ resultado, elegidos, indice, ref }: Props) {
               </li>
             ))}
           </ol>
+          {!algunoEnSuCiudad && <Difundir lugar={lugar} />}
         </>
       )}
 
@@ -65,20 +65,15 @@ export function Resultados({ resultado, elegidos, indice, ref }: Props) {
               mejor lugar sin llenarte de opciones.
             </p>
           )}
-          {faltan.length > 0 && (
+          {faltan.length > 0 ? (
             <div className="res__falta">
               <h3 className="res__falta-titulo">
-                Todavía no encontramos dónde hay {listaEnProsa(faltan.map((t) => enFrase(t.nombre)))} en tu zona.
+                Todavía no se sumó nadie que haga {listaEnProsa(faltan.map((t) => enFrase(t.nombre)))} cerca tuyo.
               </h3>
-              <p>Dejanos tu WhatsApp y te avisamos apenas haya uno.</p>
-              <ListaEspera
-                terminos={faltan.map((t) => t.slug)}
-                localidadId={localidad.id}
-                que={listaEnProsa(faltan.map((t) => enFrase(t.nombre)))}
-                lugar={lugar}
-              />
-              <Sumate lugar={lugar} />
+              <Difundir lugar={lugar} />
             </div>
+          ) : (
+            !algunoEnSuCiudad && <Difundir lugar={lugar} />
           )}
         </>
       )}
@@ -89,22 +84,12 @@ export function Resultados({ resultado, elegidos, indice, ref }: Props) {
             {lugar}, {provincia.nombre}
           </p>
           <h2 id="res-titulo" className="res__titulo res__titulo--frase">
-            {NADA}
+            Todavía ningún local de {lugar} se sumó a Dónde Hay con lo que buscás.
           </h2>
-          <ListaEspera terminos={elegidos} localidadId={localidad.id} que={queBusca} lugar={lugar} />
-          <Sumate lugar={lugar} />
+          <Difundir lugar={lugar} />
         </div>
       )}
     </section>
-  );
-}
-
-/** Donde todavía falta, invitamos a los centros de la zona a sumarse. */
-function Sumate({ lugar }: { lugar: string }) {
-  return (
-    <p className="res__sumate">
-      ¿Tenés un centro en {lugar}? <Link href="/sumate">Sumalo gratis</Link> y que te encuentren.
-    </p>
   );
 }
 

@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 
 const SECCIONES = [
   { href: "/admin", nombre: "Centros" },
-  { href: "/admin/lista-espera", nombre: "Lista de espera" },
   { href: "/admin/estadisticas", nombre: "Búsquedas" },
   { href: "/admin/tratamientos", nombre: "Tratamientos" },
 ];

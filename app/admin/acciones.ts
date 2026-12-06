@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { refresh, updateTag } from "next/cache";
+import { updateTag } from "next/cache";
 import type { RespuestaEnvio } from "@/components/centro/FormCentro";
 import { slugDe, validarCentro, type DatosCentro } from "@/lib/centro-datos";
 import { BUCKET_FOTOS } from "@/lib/fotos";
@@ -130,22 +130,6 @@ export async function borrarCentro(id: string) {
   if (fotos.length) await db.storage.from(BUCKET_FOTOS).remove(fotos);
   updateTag("centros");
   redirect(`/admin?estado=${data.estado}`);
-}
-
-/* ------------------------------------------------------------------ lista de espera */
-
-export async function marcarAvisado(id: number, valor: boolean) {
-  if (!Number.isInteger(id)) return;
-  const { db } = await exigirAdmin();
-  await db.from("lista_espera").update({ avisado: valor }).eq("id", id);
-  refresh();
-}
-
-export async function borrarEspera(id: number) {
-  if (!Number.isInteger(id)) return;
-  const { db } = await exigirAdmin();
-  await db.from("lista_espera").delete().eq("id", id);
-  refresh();
 }
 
 /* ------------------------------------------------------------------ tratamientos */

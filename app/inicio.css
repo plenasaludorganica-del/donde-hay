@@ -866,25 +866,6 @@ html[data-portada="pasada"] .inicio .arriba {
   letter-spacing: -0.02em;
   line-height: 1.2;
 }
-.res__falta > p {
-  margin-top: 6px !important;
-  color: var(--muted);
-}
-.res__sumate {
-  margin-top: 28px !important;
-  padding-top: 18px;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-}
-.res__falta > .res__sumate {
-  margin-top: 22px !important;
-}
-.res__sumate a {
-  color: var(--gold-ink);
-  font-weight: 650;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 
 .tarjeta {
   display: grid;
@@ -976,31 +957,34 @@ html[data-portada="pasada"] .inicio .arriba {
   margin-top: 10px;
 }
 
-/* lista de espera */
-.espera {
+/* difundir: que la manden a quienes tienen un emprendimiento en su ciudad */
+.difundir {
   display: grid;
-  gap: 12px;
-  margin-top: 18px;
+  gap: 14px;
+  max-width: 60ch;
+  margin-top: 22px;
 }
-.espera__campos {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+.res__falta .difundir {
+  margin-top: 12px;
 }
-.espera__ayuda {
+.difundir__texto {
   color: var(--muted);
-  font-size: 14px;
+  font-size: 17px;
 }
-.espera .btn {
-  justify-self: start;
-  min-width: 160px;
+.difundir__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
-.espera__listo {
-  margin-top: 18px !important;
-  padding: 16px 18px;
-  border-radius: 16px;
-  background: rgba(140, 197, 188, 0.16);
-  color: var(--ink);
+.difundir__propio {
+  color: var(--muted);
+  font-size: 15px;
+}
+.difundir__propio a {
+  color: var(--gold-ink);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* ---------- pasos (fijados mientras se scrollea) ---------- */
@@ -1263,9 +1247,6 @@ html[data-portada="pasada"] .inicio .arriba {
   }
   .panel {
     padding: 20px;
-  }
-  .espera__campos {
-    grid-template-columns: 1fr;
   }
   .tarjeta__acciones .btn {
     flex: 1 1 auto;
