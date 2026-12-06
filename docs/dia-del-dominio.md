@@ -8,7 +8,10 @@
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
    - `NEXT_PUBLIC_SITIO_URL`: no cargarla todavía, o dejarla vacía.
-4. Publicar. El sitio queda en `https://<nombre>.netlify.app`.
+4. Publicar. El sitio queda en `https://<nombre>.netlify.app`. Hoy está en https://dondehay-mas.netlify.app.
+5. Apagar el cartel "Powered by Netlify": Project configuration → General → Powered by Netlify badge. Los proyectos nuevos del plan gratis lo traen prendido y en el celular tapa la barra del buscador. No hace falta volver a publicar.
+
+Cada publicación gasta créditos del plan gratis de Netlify: los cambios se juntan en otra rama y se suben a `main` todos juntos.
 
 Mientras `NEXT_PUBLIC_SITIO_URL` esté vacía:
 

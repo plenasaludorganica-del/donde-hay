@@ -15,10 +15,5 @@
 [build.environment]
   NODE_VERSION = "22"
 
-[[headers]]
-  for = "/*"
-  [headers.values]
-    X-Content-Type-Options = "nosniff"
-    Referrer-Policy = "strict-origin-when-cross-origin"
-    X-Frame-Options = "DENY"
-    Permissions-Policy = "camera=(), microphone=(), geolocation=(self)"
+# Los encabezados de seguridad están en next.config.ts (headers): Netlify aplica los de acá
+# solo a los archivos estáticos.
