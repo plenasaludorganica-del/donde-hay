@@ -255,7 +255,7 @@ html[data-portada="pasada"] .inicio .arriba {
   backdrop-filter: blur(18px) saturate(140%);
   box-shadow: 0 1px 0 var(--line);
 }
-.arriba .logo svg {
+.arriba .logo .logo__marca {
   filter: drop-shadow(0 2px 3px rgba(43, 27, 37, 0.25));
 }
 .inicio .logo {
@@ -309,8 +309,12 @@ html[data-portada="pasada"] .inicio .arriba {
   letter-spacing: -0.055em;
   line-height: 0.9;
 }
-.portada__titulo .logo svg {
-  width: 0.62em;
+.portada__titulo .logo {
+  flex-shrink: 0;
+}
+.portada__titulo .logo .logo__marca {
+  flex-shrink: 0;
+  width: 0.56em;
   height: auto;
   filter: drop-shadow(0 0.08em 0.16em rgba(43, 27, 37, 0.28)) drop-shadow(0 0.02em 0.04em rgba(43, 27, 37, 0.2));
 }

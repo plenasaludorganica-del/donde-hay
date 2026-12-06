@@ -146,7 +146,7 @@ export default async function Inicio() {
         <section className="portada" aria-labelledby="titulo">
           <div className="portada__contenido" data-hero-exit>
             <h1 id="titulo" className="portada__titulo">
-              <LogoMezcla size={120} word={false} />
+              <LogoMezcla size={120} word={false} prioridad />
               <span className="portada__marca">¿Dónde hay?</span>
             </h1>
             <p className="portada__bajada">

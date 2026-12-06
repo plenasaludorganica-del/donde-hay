@@ -16,7 +16,7 @@ async function recursos() {
     readFile(join(carpeta, "fuentes/funnel-display-500.ttf")),
     readFile(join(carpeta, "fuentes/funnel-display-700.ttf")),
     readFile(join(carpeta, "fuentes/funnel-sans-400.ttf")),
-    readFile(join(carpeta, "logo.svg"), "utf8"),
+    readFile(join(carpeta, "logo.png")),
   ]);
   return {
     fuentes: [
@@ -24,7 +24,7 @@ async function recursos() {
       { name: "Display", data: display700, weight: 700 as const, style: "normal" as const },
       { name: "Sans", data: sans, weight: 400 as const, style: "normal" as const },
     ],
-    logo: `data:image/svg+xml;base64,${Buffer.from(logo).toString("base64")}`,
+    logo: `data:image/png;base64,${logo.toString("base64")}`,
   };
 }
 
@@ -91,7 +91,7 @@ async function dibujar({ antetitulo, titulo, bajada, punto }: Datos) {
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1, paddingRight: 32 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={logo} width={40} height={52} alt="" />
+            <img src={logo} width={36} height={54} alt="" />
             <span style={{ fontFamily: "Display", fontWeight: 700, fontSize: 36, letterSpacing: -1.2 }}>Dónde Hay</span>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
