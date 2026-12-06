@@ -8,7 +8,7 @@ import { Escenario } from "@/components/escena/Escenario";
 import { Novedades } from "@/components/escena/Novedades";
 import { Revista, type Nota } from "@/components/escena/Revista";
 import { LogoMezcla } from "@/components/lab/Logos";
-import { obtenerCatalogo, obtenerNovedades, obtenerProvincias } from "@/lib/datos";
+import { obtenerCatalogo, obtenerHerramientas, obtenerNovedades, obtenerProvincias } from "@/lib/datos";
 import { absoluta, jsonLd, NOMBRE_SITIO, OG_BASE } from "@/lib/sitio";
 import { listaEnProsa } from "@/lib/texto";
 import "./inicio.css";
@@ -106,11 +106,12 @@ const SCHEMA = {
 };
 
 export default async function Inicio() {
-  const [catalogo, provincias, novedades] = await Promise.all([
+  const [catalogo, provincias, novedades, herramientas] = await Promise.all([
     obtenerCatalogo(),
     obtenerProvincias(),
     // si las novedades fallan, la portada sale igual sin esa sección
     obtenerNovedades().catch(() => []),
+    obtenerHerramientas().catch(() => []),
   ]);
   const categorias = catalogo.flatMap((r) => r.categorias);
   const nombresCategorias = new Map(categorias.map((c) => [c.slug, c.nombre]));
@@ -227,6 +228,23 @@ export default async function Inicio() {
             <Link href="/sumate" className="btn sumate__boton">
               Sumá tu centro
             </Link>
+            <p className="sumate__extra">
+              ¿Ya está tu centro? <Link href="/mi-local/ingresar">Entrá a Mi local</Link> y cambiá tus datos cuando quieras.
+            </p>
+            {herramientas.length > 0 && (
+              <p className="sumate__extra">
+                Y para ordenar tu centro:{" "}
+                {herramientas.map((h, i) => (
+                  <span key={h.id}>
+                    {i > 0 && " · "}
+                    <a href={h.url} target="_blank" rel="noopener">
+                      {h.nombre}
+                      <span className="sr-only"> (se abre en otra pestaña)</span>
+                    </a>
+                  </span>
+                ))}
+              </p>
+            )}
           </div>
         </section>
       </main>

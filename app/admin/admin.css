@@ -606,3 +606,30 @@
   display: grid;
   gap: 14px;
 }
+
+/* ---------- mail de la persona responsable ---------- */
+.mail-duena {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px 14px;
+}
+.mail-duena .campo {
+  flex: 1 1 280px;
+}
+.mail-duena .panel__nota {
+  flex-basis: 100%;
+}
+
+/* ---------- herramientas ---------- */
+.herr-imagen {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.herr-imagen img {
+  width: 140px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 10px;
+}

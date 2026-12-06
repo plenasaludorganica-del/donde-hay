@@ -51,7 +51,7 @@ export type CentroLimpio = {
   descripcion: string | null;
 };
 
-export type Campo = keyof DatosCentro | "consentimiento";
+export type Campo = keyof DatosCentro | "consentimiento" | "email" | "clave";
 export type Validacion = { ok: true; datos: CentroLimpio } | { ok: false; error: string; campo: Campo };
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -163,3 +163,7 @@ export function validarCentro(d: Partial<DatosCentro> | null | undefined): Valid
     },
   };
 }
+
+/** Cuentas de Mi local: largo mínimo de la contraseña y forma del mail. */
+export const CLAVE_MIN = 8;
+export const MAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;

@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { localidadesDe } from "@/app/acciones";
-import { DIAS, validarCentro, type Campo, type DatosCentro, type Dia } from "@/lib/centro-datos";
+import { CLAVE_MIN, DIAS, MAIL, validarCentro, type Campo, type DatosCentro, type Dia } from "@/lib/centro-datos";
 import { MAX_FOTOS, urlFoto } from "@/lib/fotos";
 import { normalizar } from "@/lib/texto";
 import type { Localidad, Provincia, Rubro } from "@/lib/tipos";
@@ -12,13 +12,17 @@ import "./form-centro.css";
 
 export type RespuestaEnvio = { ok: true; mensaje?: string } | { ok: false; error: string; campo?: Campo };
 
+/** Lo que se manda además de los datos del centro. En el alta: consentimiento, trampa y la cuenta. */
+export type ExtraEnvio = { consentimiento: boolean; web: string; email?: string; clave?: string };
+
 type Props = {
-  modo: "alta" | "admin";
+  /** alta: /sumate · admin: el panel de la admin · duena: Mi local */
+  modo: "alta" | "admin" | "duena";
   catalogo: Rubro[];
   provincias: Provincia[];
   inicial?: DatosCentro;
   localidadesIniciales?: Localidad[];
-  enviar: (datos: DatosCentro, extra: { consentimiento: boolean; web: string }) => Promise<RespuestaEnvio>;
+  enviar: (datos: DatosCentro, extra: ExtraEnvio) => Promise<RespuestaEnvio>;
 };
 
 type Foto = { clave: string; ruta?: string; blob?: Blob; ext?: "webp" | "jpg"; vista: string };
@@ -55,6 +59,9 @@ export function FormCentro({ modo, catalogo, provincias, inicial, localidadesIni
   );
   const [consentimiento, setConsentimiento] = useState(false);
   const [web, setWeb] = useState(""); // trampa para robots: las personas no la ven
+  const [email, setEmail] = useState("");
+  const [clave, setClave] = useState("");
+  const [verClave, setVerClave] = useState(false);
   const [error, setError] = useState<{ texto: string; campo?: Campo } | null>(null);
   const [aviso, setAviso] = useState<{ texto: string; tipo: "info" | "error" } | null>(null);
   const [enviando, setEnviando] = useState(false);
@@ -251,6 +258,12 @@ export function FormCentro({ modo, catalogo, provincias, inicial, localidadesIni
     setError(null);
     const previa = validarCentro({ ...d, fotos: [] });
     if (!previa.ok) return marcarError(previa.error, previa.campo);
+    if (modo === "alta" && !MAIL.test(email.trim())) {
+      return marcarError("Dejanos tu mail: con ese mail entrás después a Mi local.", "email");
+    }
+    if (modo === "alta" && clave.length < CLAVE_MIN) {
+      return marcarError(`Creá una contraseña de al menos ${CLAVE_MIN} letras o números.`, "clave");
+    }
     if (modo === "alta" && !consentimiento) {
       return marcarError("Para publicar el centro necesitamos que aceptes que mostremos estos datos.", "consentimiento");
     }
@@ -269,7 +282,10 @@ export function FormCentro({ modo, catalogo, provincias, inicial, localidadesIni
         subidas.push({ ...f, ruta });
       }
       setFotos(subidas);
-      const r = await enviar({ ...d, fotos: subidas.map((f) => f.ruta!) }, { consentimiento, web });
+      const r = await enviar(
+        { ...d, fotos: subidas.map((f) => f.ruta!) },
+        modo === "alta" ? { consentimiento, web, email: email.trim(), clave } : { consentimiento, web },
+      );
       if (!r.ok) return marcarError(r.error, r.campo);
       if (modo === "alta") {
         setListo(r.mensaje ?? "");
@@ -294,6 +310,7 @@ export function FormCentro({ modo, catalogo, provincias, inicial, localidadesIni
           Lo revisamos y, cuando esté aprobado, aparece en Dónde Hay para que te encuentren cerca. Si hace falta algo,
           te escribimos al WhatsApp que dejaste.
         </p>
+        {listo && <p className="formc-listo__cuenta">{listo}</p>}
       </div>
     );
   }
@@ -615,6 +632,56 @@ export function FormCentro({ modo, catalogo, provincias, inicial, localidadesIni
           <small>{d.descripcion.length} de 1200</small>
         </div>
       </fieldset>
+
+      {/* -------------------------------------------------- cuenta (solo en el alta) */}
+      {modo === "alta" && (
+        <fieldset className="formc__grupo">
+          <legend className="formc__titulo">Tu cuenta para Mi local</legend>
+          <p className="formc__ayuda">
+            Con tu mail y esta contraseña entrás a Mi local para cambiar los datos, las fotos y los horarios cuando quieras.
+          </p>
+          <div className="formc__fila">
+            <div className="formc__campo">
+              <label htmlFor={campoId("email")}>Tu mail</label>
+              <input
+                id={campoId("email")}
+                type="email"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (error?.campo === "email") setError(null);
+                }}
+                autoComplete="email"
+                autoCapitalize="none"
+                spellCheck={false}
+                maxLength={254}
+                {...inv("email")}
+              />
+            </div>
+            <div className="formc__campo">
+              <label htmlFor={campoId("clave")}>Creá una contraseña</label>
+              <div className="formc__clave">
+                <input
+                  id={campoId("clave")}
+                  type={verClave ? "text" : "password"}
+                  value={clave}
+                  onChange={(e) => {
+                    setClave(e.target.value);
+                    if (error?.campo === "clave") setError(null);
+                  }}
+                  autoComplete="new-password"
+                  aria-describedby={`${id}-clave-ayuda`}
+                  {...inv("clave")}
+                />
+                <button type="button" className="formc__ver" onClick={() => setVerClave((v) => !v)} aria-pressed={verClave}>
+                  {verClave ? "Ocultar" : "Ver"}
+                </button>
+              </div>
+              <small id={`${id}-clave-ayuda`}>Al menos {CLAVE_MIN} letras o números.</small>
+            </div>
+          </div>
+        </fieldset>
+      )}
 
       {/* -------------------------------------------------- envío */}
       <div className="formc__final">

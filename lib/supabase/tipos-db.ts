@@ -152,6 +152,29 @@ export type Database = {
         publicada: boolean;
         creada_en: string;
       }>;
+      centro_duenos: Tabla<
+        { centro_id: string; email: string; user_id: string | null; creado_en: string },
+        [
+          {
+            foreignKeyName: "centro_duenos_centro_id_fkey";
+            columns: ["centro_id"];
+            isOneToOne: true;
+            referencedRelation: "centros";
+            referencedColumns: ["id"];
+          },
+        ]
+      >;
+      herramientas: Tabla<{
+        id: number;
+        nombre: string;
+        texto: string;
+        url: string;
+        boton: string | null;
+        imagen: string | null;
+        orden: number;
+        publicada: boolean;
+        creada_en: string;
+      }>;
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -179,6 +202,9 @@ export type Database = {
         Returns: undefined;
       };
       sumar_centro: { Args: { p: Json }; Returns: string };
+      mis_centros: { Args: never; Returns: Json };
+      guardar_mi_centro: { Args: { p_id: string; p: Json }; Returns: string[] };
+      borrar_mi_centro: { Args: { p_id: string }; Returns: string[] };
       estadisticas_busquedas: { Args: { p_dias?: number }; Returns: Json };
     };
     Enums: { estado_centro: "pendiente" | "aprobado" | "rechazado" };

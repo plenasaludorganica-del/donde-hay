@@ -44,3 +44,23 @@ export async function exigirAdmin() {
   if (!admin) redirect("/admin/ingresar");
   return { admin, db: await supabaseSesion() };
 }
+
+/* ------------------------------------------------------------ cuentas de los locales */
+
+export type Cuenta = { id: string; email: string };
+
+/** La persona logueada (dueña de un local o la admin), o null. */
+export async function obtenerCuenta(): Promise<Cuenta | null> {
+  const db = await supabaseSesion();
+  const { data } = await db.auth.getClaims();
+  const id = data?.claims?.sub;
+  if (!id) return null;
+  return { id, email: typeof data.claims.email === "string" ? data.claims.email : "" };
+}
+
+/** Para Mi local: si no entró, al login de los locales. */
+export async function exigirCuenta() {
+  const cuenta = await obtenerCuenta();
+  if (!cuenta) redirect("/mi-local/ingresar");
+  return { cuenta, db: await supabaseSesion() };
+}

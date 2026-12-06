@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BotonAccion } from "@/components/admin/BotonAccion";
+import { FormMailDuena } from "@/components/admin/FormMailDuena";
 import { FormCentro } from "@/components/centro/FormCentro";
 import { DIAS, type DatosCentro } from "@/lib/centro-datos";
 import { obtenerCatalogo, obtenerLocalidades, obtenerProvincias } from "@/lib/datos";
@@ -29,11 +30,14 @@ async function Edicion({ params }: { params: PageProps<"/admin/centros/[id]">["p
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const { db } = await exigirAdmin();
 
-  const { data: c } = await db
-    .from("centros")
-    .select("*, localidades(id, provincia_id), centro_tratamientos(tratamientos(slug))")
-    .eq("id", id)
-    .maybeSingle();
+  const [{ data: c }, { data: duena }] = await Promise.all([
+    db
+      .from("centros")
+      .select("*, localidades(id, provincia_id), centro_tratamientos(tratamientos(slug))")
+      .eq("id", id)
+      .maybeSingle(),
+    db.from("centro_duenos").select("email, user_id").eq("centro_id", id).maybeSingle(),
+  ]);
   if (!c) notFound();
 
   const provinciaId = c.localidades?.provincia_id ?? null;
@@ -114,6 +118,7 @@ async function Edicion({ params }: { params: PageProps<"/admin/centros/[id]">["p
             ? ` · Aceptó publicar sus datos el ${new Date(c.consentimiento_en).toLocaleString("es-AR")}`
             : " · Cargado desde el panel"}
         </p>
+        <FormMailDuena id={c.id} email={duena?.email ?? ""} vinculada={Boolean(duena?.user_id)} />
       </section>
 
       <FormCentro

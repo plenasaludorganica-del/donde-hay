@@ -107,3 +107,28 @@ export async function obtenerNovedades(): Promise<Novedad[]> {
   if (error) throw error;
   return data;
 }
+
+/** Las apps pagas para los centros (turnero, agenda…), para mostrarlas como publicidad. */
+export type Herramienta = {
+  id: number;
+  nombre: string;
+  texto: string;
+  url: string;
+  boton: string | null;
+  imagen: string | null;
+};
+
+export async function obtenerHerramientas(): Promise<Herramienta[]> {
+  "use cache";
+  cacheLife("days");
+  cacheTag("herramientas");
+
+  const { data, error } = await supabasePublico()
+    .from("herramientas")
+    .select("id, nombre, texto, url, boton, imagen")
+    .eq("publicada", true)
+    .order("orden")
+    .order("id");
+  if (error) throw error;
+  return data;
+}

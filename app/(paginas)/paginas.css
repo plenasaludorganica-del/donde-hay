@@ -134,6 +134,11 @@
 .pagina__pie p {
   flex: 1 1 260px;
 }
+.pagina__pie-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
 
 /* ---------- cabecera ---------- */
 .migas ol {
@@ -568,5 +573,81 @@
 @media (prefers-reduced-motion: reduce) {
   .pagina * {
     transition: none !important;
+  }
+}
+
+.cabecera__nota {
+  color: var(--muted);
+  font-size: 15.5px;
+}
+.cabecera__nota a {
+  color: var(--ink);
+  font-weight: 650;
+  text-underline-offset: 3px;
+}
+
+/* ---------- herramientas para centros (publicidad de las apps pagas) ---------- */
+.herramientas {
+  display: grid;
+  gap: 12px;
+  max-width: 860px;
+}
+.herramientas__titulo {
+  font-family: var(--display);
+  font-size: clamp(24px, 2.6vw, 32px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.herramientas__bajada {
+  max-width: 60ch;
+  color: var(--muted);
+}
+.herramientas__lista {
+  display: grid;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.herramienta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line);
+}
+.herramienta:has(.herramienta__imagen) {
+  grid-template-columns: minmax(120px, 220px) minmax(0, 1fr);
+  align-items: center;
+}
+.herramienta__imagen {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 14px;
+  background: rgba(var(--ink-rgb), 0.06);
+}
+.herramienta__cuerpo {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+.herramienta__nombre {
+  font-family: var(--display);
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.herramienta__texto {
+  max-width: 56ch;
+  color: var(--muted);
+}
+.herramienta__boton {
+  margin-top: 4px;
+}
+@media (max-width: 560px) {
+  .herramienta:has(.herramienta__imagen) {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -466,3 +466,39 @@
 .formc-listo__titulo:focus {
   outline: none;
 }
+
+/* contraseña con botón para verla (alta y Mi local) */
+.formc__clave,
+.cuenta__clave {
+  position: relative;
+}
+.formc__clave input,
+.cuenta__clave input {
+  padding-right: 92px !important;
+}
+.formc__ver,
+.cuenta__ver {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 999px;
+  background: rgba(var(--ink-rgb, 243, 236, 239), 0.08);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.formc__ver:hover,
+.cuenta__ver:hover {
+  background: rgba(var(--ink-rgb, 243, 236, 239), 0.15);
+}
+.formc-listo__cuenta {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+}

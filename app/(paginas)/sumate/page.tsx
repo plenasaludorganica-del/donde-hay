@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Migas } from "@/components/paginas/Marco";
 import { FormCentro } from "@/components/centro/FormCentro";
-import { obtenerCatalogo, obtenerProvincias } from "@/lib/datos";
+import { Herramientas } from "@/components/mi-local/Herramientas";
+import { obtenerCatalogo, obtenerHerramientas, obtenerProvincias } from "@/lib/datos";
 import { OG_BASE } from "@/lib/sitio";
 import { enviarAlta } from "./acciones";
 
@@ -16,7 +18,11 @@ export const metadata: Metadata = {
 };
 
 export default async function Sumate() {
-  const [catalogo, provincias] = await Promise.all([obtenerCatalogo(), obtenerProvincias()]);
+  const [catalogo, provincias, herramientas] = await Promise.all([
+    obtenerCatalogo(),
+    obtenerProvincias(),
+    obtenerHerramientas().catch(() => []),
+  ]);
 
   return (
     <>
@@ -29,8 +35,17 @@ export default async function Sumate() {
           insumos. Completá los datos, marcá lo que hacés y te encuentran cuando lo buscan cerca. Lo revisamos y lo
           publicamos.
         </p>
+        <p className="cabecera__nota">
+          ¿Ya está tu centro? <Link href="/mi-local/ingresar">Entrá a Mi local</Link> para cambiar tus datos.
+        </p>
       </section>
-      <FormCentro modo="alta" catalogo={catalogo} provincias={provincias} enviar={enviarAlta} />
+      <FormCentro
+        modo="alta"
+        catalogo={catalogo}
+        provincias={provincias}
+        enviar={enviarAlta}
+      />
+      <Herramientas herramientas={herramientas} />
     </>
   );
 }

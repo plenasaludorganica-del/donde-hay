@@ -8,6 +8,7 @@ const SECCIONES = [
   { href: "/admin/estadisticas", nombre: "Búsquedas" },
   { href: "/admin/tratamientos", nombre: "Tratamientos" },
   { href: "/admin/novedades", nombre: "Novedades" },
+  { href: "/admin/herramientas", nombre: "Herramientas" },
 ];
 
 function NavegacionConRuta() {

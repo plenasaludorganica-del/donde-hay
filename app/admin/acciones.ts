@@ -3,8 +3,8 @@
 import { redirect } from "next/navigation";
 import { updateTag } from "next/cache";
 import type { RespuestaEnvio } from "@/components/centro/FormCentro";
-import { slugDe, validarCentro, type DatosCentro } from "@/lib/centro-datos";
-import { BUCKET_FOTOS } from "@/lib/fotos";
+import { MAIL, slugDe, validarCentro, type DatosCentro } from "@/lib/centro-datos";
+import { BUCKET_FOTOS, RUTA_FOTO } from "@/lib/fotos";
 import { exigirAdmin, supabaseSesion } from "@/lib/supabase/sesion";
 
 // Todas las acciones del panel verifican que sea la admin; la base lo vuelve a controlar (RLS).
@@ -251,4 +251,93 @@ export async function borrarNovedad(id: number) {
   const { error } = await db.from("novedades").delete().eq("id", id);
   if (error) throw new Error("No se pudo borrar.");
   updateTag("novedades");
+}
+
+/* ------------------------------------------------------------------ cuenta del centro */
+
+/** El mail de la persona responsable: con ese mail crea su cuenta y edita el centro en Mi local. */
+export async function guardarMailDuena(id: string, _prev: string | null, form: FormData): Promise<string | null> {
+  if (!UUID.test(id)) return "Centro inválido.";
+  const { db } = await exigirAdmin();
+  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  if (!email) {
+    const { error } = await db.from("centro_duenos").delete().eq("centro_id", id);
+    return error ? "No se pudo guardar." : "Listo: el centro quedó sin cuenta.";
+  }
+  if (!MAIL.test(email) || email.length > 254) return "Revisá el mail.";
+  const { data: antes } = await db.from("centro_duenos").select("email").eq("centro_id", id).maybeSingle();
+  if (antes?.email === email) return "Guardado.";
+  // mail nuevo: se desvincula la cuenta anterior hasta que entre la persona del mail nuevo
+  const { error } = await db.from("centro_duenos").upsert({ centro_id: id, email, user_id: null }, { onConflict: "centro_id" });
+  if (error) return "No se pudo guardar.";
+  return "Guardado. Cuando entre a Mi local con ese mail, va a poder editar el centro.";
+}
+
+/* ------------------------------------------------------------------ herramientas (apps pagas) */
+
+function leerHerramienta(form: FormData) {
+  const limpio = (k: string, max: number) => String(form.get(k) ?? "").replace(/\s+/g, " ").trim().slice(0, max);
+  const nombre = limpio("nombre", 80);
+  const texto = String(form.get("texto") ?? "").replace(/\s+/g, " ").trim();
+  const url = limpio("url", 500);
+  const boton = limpio("boton", 40);
+  const imagen = limpio("imagen", 120);
+  const orden = Number(form.get("orden") ?? 0);
+  if (nombre.length < 2) return { error: "Escribí el nombre." } as const;
+  if (texto.length < 3 || texto.length > 300) return { error: "Escribí el texto (hasta 300 letras)." } as const;
+  if (!/^https:\/\/[^\s]+$/.test(url)) return { error: "El link tiene que empezar con https://" } as const;
+  if (boton && boton.length < 2) return { error: "El texto del botón es muy corto." } as const;
+  if (imagen && !RUTA_FOTO.test(imagen)) return { error: "Volvé a elegir la imagen." } as const;
+  return {
+    datos: {
+      nombre,
+      texto,
+      url,
+      boton: boton || null,
+      imagen: imagen || null,
+      orden: Number.isInteger(orden) ? Math.max(-999, Math.min(999, orden)) : 0,
+    },
+  } as const;
+}
+
+export async function crearHerramienta(_prev: string | null, form: FormData): Promise<string | null> {
+  const r = leerHerramienta(form);
+  if ("error" in r) return r.error ?? null;
+  const { db } = await exigirAdmin();
+  const { error } = await db.from("herramientas").insert({ ...r.datos, publicada: true });
+  if (error) return "No se pudo guardar. Probá de nuevo.";
+  updateTag("herramientas");
+  return null;
+}
+
+export async function editarHerramienta(_prev: string | null, form: FormData): Promise<string | null> {
+  const id = Number(form.get("id"));
+  if (!Number.isInteger(id)) return "Herramienta inválida.";
+  const r = leerHerramienta(form);
+  if ("error" in r) return r.error ?? null;
+  const { db } = await exigirAdmin();
+  const { data: antes } = await db.from("herramientas").select("imagen").eq("id", id).maybeSingle();
+  const { error } = await db.from("herramientas").update(r.datos).eq("id", id);
+  if (error) return "No se pudo guardar.";
+  if (antes?.imagen && antes.imagen !== r.datos.imagen) await db.storage.from(BUCKET_FOTOS).remove([antes.imagen]);
+  updateTag("herramientas");
+  return "Guardado.";
+}
+
+export async function alternarHerramienta(id: number, publicada: boolean) {
+  if (!Number.isInteger(id)) return;
+  const { db } = await exigirAdmin();
+  const { error } = await db.from("herramientas").update({ publicada }).eq("id", id);
+  if (error) throw new Error("No se pudo guardar.");
+  updateTag("herramientas");
+}
+
+export async function borrarHerramienta(id: number) {
+  if (!Number.isInteger(id)) return;
+  const { db } = await exigirAdmin();
+  const { data: antes } = await db.from("herramientas").select("imagen").eq("id", id).maybeSingle();
+  const { error } = await db.from("herramientas").delete().eq("id", id);
+  if (error) throw new Error("No se pudo borrar.");
+  if (antes?.imagen) await db.storage.from(BUCKET_FOTOS).remove([antes.imagen]);
+  updateTag("herramientas");
 }

@@ -47,4 +47,7 @@ Antes de dar a conocer el sitio, revisar la lista "Antes de lanzar" de abajo.
 - Borrar las búsquedas de prueba (tabla `busquedas`).
 - Publicar un mail o canal de contacto para los pedidos de corrección o baja de datos. Lo exige la Ley 25.326 y el consentimiento de `/sumate` lo promete.
 - Entrar a `/admin` con el usuario admin y probar aprobar un centro.
-- Supabase → Authentication → Sign In / Providers: "Allow new users to sign up" apagado.
+- Supabase → Authentication → Sign In / Providers: "Allow new users to sign up" y "Confirm email" PRENDIDOS. Los centros crean su cuenta de Mi local solos; sin confirmar el mail no entran, y para editar un centro el mail de la cuenta tiene que coincidir con el del centro.
+- Supabase → Authentication → URL Configuration: Site URL y Redirect URLs con el dominio nuevo (`https://www.tudominio.com.ar` y `https://www.tudominio.com.ar/**`). Sin esto, los links de "Confirmar" y "Olvidé mi contraseña" llevan a la dirección vieja.
+- Supabase → Authentication → Emails → SMTP Settings: un servidor de mail propio (Resend con el dominio, o Brevo). El de Supabase solo manda mails a las personas del equipo y muy pocos por hora.
+- Probar Mi local de punta a punta: sumar un centro con un mail real, confirmar, entrar, cambiar un horario, "Olvidé mi contraseña".
