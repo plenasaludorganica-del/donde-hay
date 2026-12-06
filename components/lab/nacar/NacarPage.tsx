@@ -57,7 +57,7 @@ export default function NacarPage() {
           { name: "Oro viejo", hex: "#C9A46A", ink: "#24161F" },
           { name: "Malva humo", hex: "#9A8792", ink: "#24161F" },
         ]}
-        display="Bodoni Moda"
+        display="Funnel Display"
         text="Hanken Grotesk"
         logo={<LogoNacar size={56} />}
       />

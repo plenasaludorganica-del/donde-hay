@@ -10,7 +10,6 @@ import { LogoMezcla } from "@/components/lab/Logos";
 import { obtenerCatalogo, obtenerProvincias } from "@/lib/datos";
 import { absoluta, jsonLd, NOMBRE_SITIO, OG_BASE } from "@/lib/sitio";
 import { listaEnProsa } from "@/lib/texto";
-import { bodoniItalica } from "./fonts";
 import "./inicio.css";
 
 // lo más buscado, como acceso directo desde la portada
@@ -114,7 +113,7 @@ export default async function Inicio() {
   }));
 
   return (
-    <Cine className={bodoniItalica.variable}>
+    <Cine>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(SCHEMA) }} />
       <Escenario />
 

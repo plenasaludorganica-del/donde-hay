@@ -632,7 +632,7 @@
   --muted: #c3b3bc;
   --accent: #c9a46a;
   --line: rgba(243, 236, 239, 0.16);
-  --display: var(--font-bodoni), "Bodoni 72", serif;
+  --display: var(--font-funnel-display), system-ui, sans-serif;
   --text: var(--font-hanken), system-ui, sans-serif;
   --display-weight: 500;
   --display-tracking: -0.015em;
