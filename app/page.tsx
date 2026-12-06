@@ -158,7 +158,7 @@ export default async function Inicio() {
           <img className="flota flota--cinta" src="/fotos/cinta.webp" alt="" aria-hidden data-speed="-0.35" />
           <img className="difusa difusa--manifiesto" src="/fotos/perfume.webp" alt="" aria-hidden data-speed="0.25" />
           <p className="manifiesto__titulo" data-reveal="lines">
-            Láser a la mañana, uñas al mediodía y pestañas antes de cenar. <em>O todo junto,</em> en el mismo lugar y a
+            Láser a la mañana, uñas al mediodía y pestañas antes de cenar. <em>O todo junto</em>, en el mismo lugar y a
             pocas cuadras.
           </p>
           <p className="manifiesto__texto">
