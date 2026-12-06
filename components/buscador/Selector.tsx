@@ -3,6 +3,7 @@
 import { useId, useMemo, useState } from "react";
 import { enFrase, normalizar } from "@/lib/texto";
 import type { Categoria, Rubro, RubroSlug } from "@/lib/tipos";
+import { irA } from "@/components/escena/estado";
 import type { Indice } from "./indice";
 
 type Props = {
@@ -12,10 +13,16 @@ type Props = {
   onAlternar: (slug: string) => void;
   rubro: RubroSlug;
   onRubro: (r: RubroSlug) => void;
+  /** la categoría desplegada (una sola a la vez) */
+  abierta: string | null;
+  onAbrir: (slug: string | null) => void;
 };
 
-/** Todo lo que se puede buscar, por rubro y categoría, con un filtro por palabra. */
-export function Selector({ catalogo, indice, elegidos, onAlternar, rubro, onRubro }: Props) {
+/**
+ * Todo lo que se puede buscar: rubro arriba, y cada categoría como una pestaña que se despliega
+ * con su lista al tocarla (una abierta a la vez). Con el filtro por palabra se muestran todas las que coinciden.
+ */
+export function Selector({ catalogo, indice, elegidos, onAlternar, rubro, onRubro, abierta, onAbrir }: Props) {
   const id = useId();
   const [filtro, setFiltro] = useState("");
   const q = normalizar(filtro);
@@ -38,6 +45,26 @@ export function Selector({ catalogo, indice, elegidos, onAlternar, rubro, onRubr
   }, [catalogo, indice, q, rubro]);
 
   const elegido = (slug: string) => elegidos.includes(slug);
+  const conElegidos = (cat: string) => elegidos.some((s) => s === cat || indice.get(s)?.categoria === cat);
+
+  const chips = (c: Categoria) => (
+    <div className="sel__chips">
+      <button type="button" className="chip chip--todo" aria-pressed={elegido(c.slug)} onClick={() => onAlternar(c.slug)}>
+        Todo en {enFrase(c.nombre)}
+      </button>
+      {c.opciones.map((o) => (
+        <button
+          key={o.slug}
+          type="button"
+          className="chip"
+          aria-pressed={elegido(o.slug) || elegido(c.slug)}
+          onClick={() => onAlternar(o.slug)}
+        >
+          {o.nombre}
+        </button>
+      ))}
+    </div>
+  );
   const rubroActual = catalogo.find((r) => r.slug === rubro);
 
   return (
@@ -78,59 +105,77 @@ export function Selector({ catalogo, indice, elegidos, onAlternar, rubro, onRubr
         />
       </label>
 
-      {!q && rubroActual && (
-        <>
-          <p className="sel__bajada">{rubroActual.bajada}</p>
-          <nav className="sel__indice" aria-label={`Categorías de ${rubroActual.nombre.toLowerCase()}`}>
-            {rubroActual.categorias.map((c) => (
-              <a key={c.slug} href={`#cat-${c.slug}`} className="sel__ancla">
-                {c.nombre}
-              </a>
-            ))}
-          </nav>
-        </>
-      )}
+      {!q && rubroActual && <p className="sel__bajada">{rubroActual.bajada}</p>}
 
       <div
         id={`${id}-panel`}
         role="tabpanel"
         aria-labelledby={q ? undefined : `${id}-tab-${rubro}`}
         aria-label={q ? `Resultados para ${filtro}` : undefined}
-        className="sel__panel"
+        className={q ? "sel__panel" : "sel__pestanas"}
       >
-        {visibles.length === 0 && (
+        {q && visibles.length === 0 && (
           <p className="sel__vacio">
             No encontramos “{filtro}”. Probá con otra palabra o elegí una categoría de la lista.
           </p>
         )}
-        {visibles.map((c) => (
-          <section key={c.slug} id={`cat-${c.slug}`} className="sel__cat" aria-labelledby={`${id}-${c.slug}`}>
-            <h3 id={`${id}-${c.slug}`} className="sel__cat-titulo">
-              {c.nombre}
-            </h3>
-            <div className="sel__chips">
-              <button
-                type="button"
-                className="chip chip--todo"
-                aria-pressed={elegido(c.slug)}
-                onClick={() => onAlternar(c.slug)}
-              >
-                Todo en {enFrase(c.nombre)}
-              </button>
-              {c.opciones.map((o) => (
-                <button
-                  key={o.slug}
-                  type="button"
-                  className="chip"
-                  aria-pressed={elegido(o.slug) || elegido(c.slug)}
-                  onClick={() => onAlternar(o.slug)}
-                >
-                  {o.nombre}
-                </button>
-              ))}
-            </div>
-          </section>
-        ))}
+
+        {q
+          ? visibles.map((c) => (
+              <section key={c.slug} id={`cat-${c.slug}`} className="sel__cat" aria-labelledby={`${id}-${c.slug}`}>
+                <h3 id={`${id}-${c.slug}`} className="sel__cat-titulo">
+                  {c.nombre}
+                </h3>
+                {chips(c)}
+              </section>
+            ))
+          : visibles.map((c) => {
+              const abierto = abierta === c.slug;
+              const marcada = conElegidos(c.slug);
+              return (
+                <section key={c.slug} id={`cat-${c.slug}`} className={`pestana${abierto ? " pestana--abierta" : ""}`}>
+                  <h3 className="pestana__cabeza">
+                    <button
+                      type="button"
+                      className="pestana__boton"
+                      id={`${id}-${c.slug}`}
+                      aria-expanded={abierto}
+                      aria-controls={`${id}-lista-${c.slug}`}
+                      onClick={(e) => {
+                        const boton = e.currentTarget;
+                        onAbrir(abierto ? null : c.slug);
+                        // al cerrarse la de arriba la página se corre: que la que abrió quede a la vista
+                        if (!abierto) {
+                          requestAnimationFrame(() => {
+                            if (boton.getBoundingClientRect().top < 72) irA(boton, -88);
+                          });
+                        }
+                      }}
+                    >
+                      <span className="pestana__nombre">{c.nombre}</span>
+                      {marcada && (
+                        <span className="pestana__marca">
+                          <span aria-hidden className="pestana__punto" />
+                          elegido
+                        </span>
+                      )}
+                      <svg className="pestana__flecha" viewBox="0 0 16 16" width="16" height="16" aria-hidden>
+                        <path d="M3.5 6 8 10.5 12.5 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </button>
+                  </h3>
+                  <div
+                    id={`${id}-lista-${c.slug}`}
+                    role="region"
+                    aria-labelledby={`${id}-${c.slug}`}
+                    className="pestana__lista"
+                    hidden={!abierto}
+                  >
+                    {abierto && chips(c)}
+                  </div>
+                </section>
+              );
+            })}
       </div>
     </div>
   );

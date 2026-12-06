@@ -633,23 +633,86 @@ html[data-portada="pasada"] .inicio .arriba {
   max-width: 60ch;
   color: var(--muted);
 }
-.sel__indice {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  margin-top: 14px;
-  padding-bottom: 18px;
+/* cada categoría es una pestaña que se despliega con su lista */
+.sel__pestanas {
+  margin-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.pestana {
   border-bottom: 1px solid var(--line);
-  font-size: 14.5px;
+  scroll-margin-top: 88px;
 }
-.sel__ancla {
-  color: var(--gold-ink) !important;
-  text-decoration: underline;
-  text-decoration-color: rgba(220, 191, 140, 0.4);
-  text-underline-offset: 4px;
+.pestana__cabeza {
+  margin: 0;
 }
-.sel__ancla:hover {
-  text-decoration-color: currentColor;
+.pestana__boton {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pestana__nombre {
+  flex: 1;
+  font-family: var(--display);
+  font-size: clamp(19px, 1.7vw, 23px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  transition: color 0.2s ease;
+}
+.pestana__boton:hover .pestana__nombre {
+  color: var(--rose-ink);
+}
+.pestana__marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--aqua-ink);
+  font-size: 13.5px;
+  font-weight: 650;
+}
+.pestana__punto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #3f8f83;
+}
+.pestana__flecha {
+  flex: none;
+  color: var(--muted);
+  transition: transform 0.3s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+.pestana--abierta .pestana__flecha {
+  transform: rotate(180deg);
+}
+.pestana__lista {
+  padding: 2px 0 22px;
+}
+.pestana__lista .sel__chips {
+  margin-top: 0;
+  animation: despliegue 0.35s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+@keyframes despliegue {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pestana__lista .sel__chips {
+    animation: none;
+  }
+  .pestana__flecha {
+    transition: none;
+  }
 }
 .sel__panel {
   display: grid;
@@ -1230,16 +1293,6 @@ html[data-portada="pasada"] .inicio .arriba {
   .sel__tab {
     flex: 1;
     padding: 0 10px;
-  }
-  .sel__indice {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    margin-right: calc(var(--pad) * -1);
-    padding-right: var(--pad);
-    scrollbar-width: none;
-  }
-  .sel__ancla {
-    white-space: nowrap;
   }
   .chip {
     min-height: 44px;

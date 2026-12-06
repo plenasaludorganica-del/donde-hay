@@ -26,6 +26,7 @@ export function Buscador({ catalogo, provincias }: Props) {
   const indice = useMemo(() => indexar(catalogo), [catalogo]);
   const [elegidos, setElegidos] = useState<string[]>([]);
   const [rubro, setRubro] = useState<RubroSlug>(catalogo[0]?.slug ?? "servicios");
+  const [abierta, setAbierta] = useState<string | null>(null);
   const [ubic, setUbic] = useState<Ubic | null>(null);
   const [resultado, setResultado] = useState<{ data: Resultado; elegidos: string[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -58,6 +59,7 @@ export function Buscador({ catalogo, provincias }: Props) {
       setError(null);
       setElegidos((prev) => (prev.includes(slug) ? prev : sumar(prev, slug)));
       setRubro(e.rubro);
+      setAbierta(e.categoria);
       requestAnimationFrame(() => requestAnimationFrame(() => irA(document.getElementById(`cat-${e.categoria}`), -24)));
     };
     window.addEventListener(EVENTO_ELEGIR, alPedir);
@@ -139,7 +141,12 @@ export function Buscador({ catalogo, provincias }: Props) {
             elegidos={elegidos}
             onAlternar={alternar}
             rubro={rubro}
-            onRubro={setRubro}
+            onRubro={(r) => {
+              setRubro(r);
+              setAbierta(null);
+            }}
+            abierta={abierta}
+            onAbrir={setAbierta}
           />
         </div>
 
