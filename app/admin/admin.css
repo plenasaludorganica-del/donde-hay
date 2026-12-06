@@ -533,6 +533,53 @@
   }
 }
 
+/* ---------- novedades ---------- */
+.nuevo__campos--novedad {
+  display: grid;
+  gap: 12px;
+}
+@media (min-width: 900px) {
+  .nuevo__campos--novedad {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.campo--ancho {
+  grid-column: 1 / -1;
+}
+.nov-lista {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nov {
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.nov--oculta {
+  border-style: dashed;
+}
+.nov--oculta .nov__titulo {
+  color: var(--muted);
+}
+.nov__titulo {
+  font-family: var(--display);
+  font-size: 19px;
+  font-weight: 650;
+}
+.nov > details > summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+.nov > details[open] > summary {
+  margin-bottom: 12px;
+}
+
 /* ---------- login ---------- */
 .ingresar {
   display: grid;

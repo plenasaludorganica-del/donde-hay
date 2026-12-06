@@ -140,6 +140,17 @@ export type Database = {
           },
         ]>;
       admins: Tabla<{ user_id: string; creado_en: string }>;
+      novedades: Tabla<{
+        id: number;
+        titulo: string;
+        texto: string;
+        fuente: string;
+        fuente_url: string | null;
+        buscar: string | null;
+        fecha: string;
+        publicada: boolean;
+        creada_en: string;
+      }>;
     };
     Views: { [_ in never]: never };
     Functions: {

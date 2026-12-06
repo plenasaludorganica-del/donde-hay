@@ -5,9 +5,10 @@ import { Buscador } from "@/components/buscador/Buscador";
 import { Atajos, Indice } from "@/components/escena/Atajos";
 import { Cine } from "@/components/escena/Cine";
 import { Escenario } from "@/components/escena/Escenario";
+import { Novedades } from "@/components/escena/Novedades";
 import { Revista, type Nota } from "@/components/escena/Revista";
 import { LogoMezcla } from "@/components/lab/Logos";
-import { obtenerCatalogo, obtenerProvincias } from "@/lib/datos";
+import { obtenerCatalogo, obtenerNovedades, obtenerProvincias } from "@/lib/datos";
 import { absoluta, jsonLd, NOMBRE_SITIO, OG_BASE } from "@/lib/sitio";
 import { listaEnProsa } from "@/lib/texto";
 import "./inicio.css";
@@ -105,8 +106,14 @@ const SCHEMA = {
 };
 
 export default async function Inicio() {
-  const [catalogo, provincias] = await Promise.all([obtenerCatalogo(), obtenerProvincias()]);
+  const [catalogo, provincias, novedades] = await Promise.all([
+    obtenerCatalogo(),
+    obtenerProvincias(),
+    // si las novedades fallan, la portada sale igual sin esa sección
+    obtenerNovedades().catch(() => []),
+  ]);
   const categorias = catalogo.flatMap((r) => r.categorias);
+  const nombresCategorias = new Map(categorias.map((c) => [c.slug, c.nombre]));
   const atajos = ATAJOS.map((slug) => categorias.find((c) => c.slug === slug))
     .filter((c) => !!c)
     .map((c) => ({ slug: c.slug, nombre: c.nombre }));
@@ -154,6 +161,8 @@ export default async function Inicio() {
             </a>
           </div>
         </section>
+
+        <Novedades novedades={novedades} categorias={nombresCategorias} />
 
         <section className="manifiesto" aria-label="Qué es Dónde Hay">
           {/* objetos que flotan a distinta velocidad: profundidad de revista */}

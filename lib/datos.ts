@@ -63,3 +63,30 @@ export async function obtenerLocalidades(provinciaId: number): Promise<Localidad
   if (error) throw error;
   return [...data].sort((a, b) => ordenAlfabetico.compare(a.nombre, b.nombre));
 }
+
+export type Novedad = {
+  id: number;
+  titulo: string;
+  texto: string;
+  fuente: string;
+  fuente_url: string | null;
+  buscar: string | null;
+  fecha: string;
+};
+
+/** Las últimas novedades publicadas para la portada (las carga la admin; se refrescan al guardar). */
+export async function obtenerNovedades(): Promise<Novedad[]> {
+  "use cache";
+  cacheLife("days");
+  cacheTag("novedades");
+
+  const { data, error } = await supabasePublico()
+    .from("novedades")
+    .select("id, titulo, texto, fuente, fuente_url, buscar, fecha")
+    .eq("publicada", true)
+    .order("fecha", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(4);
+  if (error) throw error;
+  return data;
+}

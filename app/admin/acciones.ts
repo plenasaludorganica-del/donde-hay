@@ -186,3 +186,69 @@ export async function alternarTratamiento(id: number, activo: boolean) {
   updateTag("catalogo");
   updateTag("centros");
 }
+
+/* ------------------------------------------------------------------ novedades */
+
+const FECHA_ISO = /^\d{4}-\d{2}-\d{2}$/;
+
+function leerNovedad(form: FormData) {
+  const limpio = (k: string, max: number) => String(form.get(k) ?? "").replace(/[ \t]+/g, " ").trim().slice(0, max);
+  const titulo = limpio("titulo", 140);
+  const texto = String(form.get("texto") ?? "").replace(/\s+/g, " ").trim();
+  const fuente = limpio("fuente", 160);
+  const url = limpio("fuente_url", 500);
+  const buscar = limpio("buscar", 80);
+  const fecha = limpio("fecha", 10);
+  if (titulo.length < 3) return { error: "Escribí el título." } as const;
+  if (texto.length < 3 || texto.length > 700) return { error: "Escribí el texto (hasta 700 letras)." } as const;
+  if (url && !/^https:\/\/[^\s]+$/.test(url)) return { error: "El link de la fuente tiene que empezar con https://" } as const;
+  if (fecha && !FECHA_ISO.test(fecha)) return { error: "Revisá la fecha." } as const;
+  return {
+    datos: {
+      titulo,
+      texto,
+      fuente,
+      fuente_url: url || null,
+      buscar: buscar || null,
+      ...(fecha ? { fecha } : {}),
+    },
+  } as const;
+}
+
+export async function crearNovedad(_prev: string | null, form: FormData): Promise<string | null> {
+  const r = leerNovedad(form);
+  if ("error" in r) return r.error ?? null;
+  const { db } = await exigirAdmin();
+  const { error } = await db.from("novedades").insert({ ...r.datos, publicada: true });
+  if (error) return "No se pudo publicar. Probá de nuevo.";
+  updateTag("novedades");
+  return null;
+}
+
+export async function editarNovedad(_prev: string | null, form: FormData): Promise<string | null> {
+  const id = Number(form.get("id"));
+  if (!Number.isInteger(id)) return "Novedad inválida.";
+  const r = leerNovedad(form);
+  if ("error" in r) return r.error ?? null;
+  const { db } = await exigirAdmin();
+  const { error } = await db.from("novedades").update(r.datos).eq("id", id);
+  if (error) return "No se pudo guardar.";
+  updateTag("novedades");
+  return "Guardado.";
+}
+
+export async function alternarNovedad(id: number, publicada: boolean) {
+  if (!Number.isInteger(id)) return;
+  const { db } = await exigirAdmin();
+  const { error } = await db.from("novedades").update({ publicada }).eq("id", id);
+  if (error) throw new Error("No se pudo cambiar.");
+  updateTag("novedades");
+}
+
+export async function borrarNovedad(id: number) {
+  if (!Number.isInteger(id)) return;
+  const { db } = await exigirAdmin();
+  const { error } = await db.from("novedades").delete().eq("id", id);
+  if (error) throw new Error("No se pudo borrar.");
+  updateTag("novedades");
+}
