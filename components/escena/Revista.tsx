@@ -8,12 +8,14 @@ export type Nota = {
   titulo: string;
   bajada: string;
   foto: string;
+  /** qué parte de la foto queda a la vista al recortarla (object-position) */
+  encuadre?: string;
   alt: string;
   boton: string;
 };
 
 /**
- * Las notas de la revista: fotos grandes con su título en itálica. En escritorio corren de
+ * Las notas de la revista: fotos grandes de bordes esfumados, con su título. En escritorio corren de
  * costado mientras se baja (useLabMotion, [data-revista]); en el celular van una debajo de otra.
  */
 export function Revista({ notas }: { notas: Nota[] }) {
@@ -30,7 +32,7 @@ export function Revista({ notas }: { notas: Nota[] }) {
         {notas.map((n) => (
           <article key={n.slug} className="nota" data-nota data-rv>
             <figure className="nota__foto" data-zoom>
-              <img src={n.foto} alt={n.alt} loading="lazy" decoding="async" />
+              <img src={n.foto} alt={n.alt} loading="lazy" decoding="async" style={{ objectPosition: n.encuadre }} />
             </figure>
             <div className="nota__texto" data-nota-texto>
               <p className="nota__numero">

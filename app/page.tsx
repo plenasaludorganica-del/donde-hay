@@ -46,6 +46,7 @@ const NOTAS: Nota[] = [
     titulo: "Una fragancia que hable de vos",
     bajada: "Perfumerías y casas de fragancias cerca tuyo, para probar antes de elegir.",
     foto: "/fotos/perfume.webp",
+    encuadre: "64% 35%",
     alt: "Mujer perfumándose el cuello",
     boton: "Buscar perfumerías",
   },
@@ -56,6 +57,7 @@ const NOTAS: Nota[] = [
     titulo: "Manos de revista, a pocas cuadras",
     bajada: "Semipermanente, kapping, esculpidas y nail art, con turno por WhatsApp.",
     foto: "/fotos/unas.webp",
+    encuadre: "52% 50%",
     alt: "Manicura pintando las uñas de una clienta",
     boton: "Buscar uñas",
   },
@@ -66,6 +68,7 @@ const NOTAS: Nota[] = [
     titulo: "La piel, en buenas manos",
     bajada: "Limpiezas, peelings e hidratación profunda en centros de estética de tu zona.",
     foto: "/fotos/facial.webp",
+    encuadre: "46% 50%",
     alt: "Cosmetóloga aplicando una máscara facial",
     boton: "Buscar faciales",
   },
@@ -76,6 +79,7 @@ const NOTAS: Nota[] = [
     titulo: "Una hora solo para vos",
     bajada: "Descontracturantes, relajantes y con piedras calientes, cerca de tu casa o del trabajo.",
     foto: "/fotos/masajes.webp",
+    encuadre: "55% 50%",
     alt: "Masajista haciendo un masaje de espalda",
     boton: "Buscar masajes",
   },
@@ -153,9 +157,8 @@ export default async function Inicio() {
 
         <section className="manifiesto" aria-label="Qué es Dónde Hay">
           {/* objetos que flotan a distinta velocidad: profundidad de revista */}
-          <img className="flota flota--prisma" src="/fotos/prisma.webp" alt="" aria-hidden data-speed="0.5" />
           <img className="flota flota--cinta" src="/fotos/cinta.webp" alt="" aria-hidden data-speed="-0.35" />
-          <img className="difusa difusa--manifiesto" src="/fotos/perfume.webp" alt="" aria-hidden data-speed="0.25" />
+          <img className="difusa difusa--manifiesto" src="/fotos/perfumes-difusa.webp" alt="" aria-hidden data-speed="0.25" />
           <p className="manifiesto__titulo" data-reveal="lines">
             Láser a la mañana, uñas al mediodía y pestañas antes de cenar. <em>O todo junto</em>, en el mismo lugar y a
             pocas cuadras.
@@ -169,8 +172,8 @@ export default async function Inicio() {
         <Revista notas={NOTAS} />
 
         <section id="buscador" className="seccion-buscador" aria-label="Buscador">
-          <img className="difusa difusa--buscador-a" src="/fotos/unas.webp" alt="" aria-hidden data-speed="0.3" />
-          <img className="difusa difusa--buscador-b" src="/fotos/masajes.webp" alt="" aria-hidden data-speed="-0.2" />
+          <img className="difusa difusa--buscador-a" src="/fotos/unas-difusa.webp" alt="" aria-hidden data-speed="0.3" />
+          <img className="difusa difusa--buscador-b" src="/fotos/masajes-difusa.webp" alt="" aria-hidden data-speed="-0.2" />
           <Buscador catalogo={catalogo} provincias={provincias} />
         </section>
 
@@ -194,7 +197,7 @@ export default async function Inicio() {
 
         <section className="indice" aria-labelledby="indice-titulo">
           <img className="flota flota--pregunta" src="/fotos/pregunta.webp" alt="" aria-hidden data-speed="0.45" />
-          <img className="difusa difusa--indice" src="/fotos/facial.webp" alt="" aria-hidden data-speed="0.2" />
+          <img className="difusa difusa--indice" src="/fotos/facial-difusa.webp" alt="" aria-hidden data-speed="0.2" />
           <h2 id="indice-titulo" className="indice__titulo" data-reveal="lines">
             Todo lo que podés buscar
           </h2>

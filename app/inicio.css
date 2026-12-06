@@ -1451,17 +1451,22 @@ html[data-portada="pasada"] .inicio .arriba {
   margin: 0;
   height: min(72svh, 720px);
   overflow: hidden;
-  border-radius: 6px;
-  background:
-    radial-gradient(70% 80% at 20% 90%, rgba(140, 197, 188, 0.45), transparent 70%),
-    radial-gradient(60% 70% at 90% 10%, rgba(242, 198, 176, 0.55), transparent 70%),
-    #ece2d8;
-  box-shadow: 0 40px 90px -50px rgba(43, 27, 37, 0.45);
+  /* la foto se esfuma en los bordes: queda de fondo, como en una revista */
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 16%, #000 84%, transparent),
+    linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent, #000 16%, #000 84%, transparent),
+    linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+  mask-composite: intersect;
 }
 .nota__foto img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  /* el blanco de la foto toma el color crema de la página */
+  mix-blend-mode: multiply;
   will-change: transform;
 }
 .nota__texto {
@@ -1571,13 +1576,11 @@ html[data-portada="pasada"] .inicio .arriba {
   width: clamp(260px, 34vw, 560px);
   aspect-ratio: 4 / 5;
   object-fit: cover;
-  border-radius: 6px;
   filter: blur(14px) saturate(0.9);
   opacity: 0.4;
-}
-.flota--prisma {
-  right: 6%;
-  top: 4%;
+  /* sin bordes: se pierde en sombra hacia afuera */
+  -webkit-mask-image: radial-gradient(closest-side, #000 45%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 45%, transparent 100%);
 }
 .flota--cinta {
   left: 44%;
