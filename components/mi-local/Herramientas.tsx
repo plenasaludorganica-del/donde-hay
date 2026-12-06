@@ -2,13 +2,14 @@ import type { Herramienta } from "@/lib/datos";
 import { urlFoto } from "@/lib/fotos";
 
 /**
- * Publicidad de las apps pagas para los centros (turnero, agenda…). Dónde Hay es gratis:
- * esto aparece solo donde miran los dueños de centros. Si no hay ninguna cargada, no se ve.
+ * Publicidad de las apps pagas para los centros (turnero, agenda…), presentada como
+ * recomendaciones. Dónde Hay es gratis: esto aparece solo donde miran los dueños de centros.
+ * Si no hay ninguna cargada, no se ve.
  */
 export function Herramientas({
   herramientas,
-  titulo = "Herramientas para tu centro",
-  bajada = "Aparte de Dónde Hay, que es gratis, tenemos apps para ordenar tu día a día. Entrá y mirá cómo funcionan.",
+  titulo = "Recomendados para tu centro",
+  bajada = "Servicios pensados para centros de estética y salones: turnos, insumos, equipos y más.",
 }: {
   herramientas: Herramienta[];
   titulo?: string;

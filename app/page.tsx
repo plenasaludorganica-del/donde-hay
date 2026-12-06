@@ -233,7 +233,7 @@ export default async function Inicio() {
             </p>
             {herramientas.length > 0 && (
               <p className="sumate__extra">
-                Y para ordenar tu centro:{" "}
+                Recomendados para centros:{" "}
                 {herramientas.map((h, i) => (
                   <span key={h.id}>
                     {i > 0 && " · "}

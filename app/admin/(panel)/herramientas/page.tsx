@@ -14,8 +14,9 @@ export default function Herramientas() {
         <div>
           <h1 className="panel__titulo">Herramientas para centros</h1>
           <p className="panel__nota">
-            Tus apps pagas (turnero, agenda y las demás). Se muestran como publicidad solo donde miran los dueños de
-            centros: Sumá tu centro, Mi local y el aviso para centros de la portada. Quien busca tratamientos no las ve.
+            Tus apps y servicios pagos (turnero, insumos, equipos y los demás). Salen como “Recomendados para tu centro”
+            solo donde miran los dueños de centros: Sumá tu centro, Mi local y el aviso para centros de la portada. Quien
+            busca tratamientos no los ve. El texto conviene que diga para qué le sirve al centro.
           </p>
         </div>
       </div>
