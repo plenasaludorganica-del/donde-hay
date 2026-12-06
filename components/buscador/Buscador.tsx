@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { buscar } from "@/app/acciones";
-import { actualizarEscena, EVENTO_ELEGIR, irA } from "@/components/escena/estado";
+import { actualizarEscena, EVENTO_ELEGIR, irA, viajar } from "@/components/escena/estado";
 import { project } from "@/lib/geo/project";
 import type { Provincia, Resultado, Rubro, RubroSlug } from "@/lib/tipos";
 import { enFrase } from "@/lib/texto";
@@ -17,7 +17,7 @@ const MAX = 30;
 function semilla(texto: string) {
   let h = 2166136261;
   for (let i = 0; i < texto.length; i++) h = Math.imul(h ^ texto.charCodeAt(i), 16777619);
-  return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0) / 4294967296);
+  return () => (h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0) / 4294967296;
 }
 
 type Props = { catalogo: Rubro[]; provincias: Provincia[] };
@@ -92,8 +92,14 @@ export function Buscador({ catalogo, provincias }: Props) {
       return;
     }
     const terminos = [...elegidos];
+    const latV = ubic.lat ?? ubic.localidad.lat;
+    const lngV = ubic.lng ?? ubic.localidad.lng;
     start(async () => {
-      const r = await buscar({ terminos, localidadId: ubic.localidad.id, lat: ubic.lat, lng: ubic.lng });
+      // mientras se busca, el globo viaja hasta la zona (si el equipo puede con el 3D)
+      const [r] = await Promise.all([
+        buscar({ terminos, localidadId: ubic.localidad.id, lat: ubic.lat, lng: ubic.lng }),
+        latV != null && lngV != null ? viajar(latV, lngV, ubic.localidad.nombre) : Promise.resolve(),
+      ]);
       if (!r.ok) {
         setError(r.error);
         return;
@@ -127,7 +133,14 @@ export function Buscador({ catalogo, provincias }: Props) {
             ¿Qué te querés hacer o qué estás buscando?
           </h2>
           <p className="buscador__ayuda">Tocá todo lo que necesites. Te buscamos un lugar que haga todo junto.</p>
-          <Selector catalogo={catalogo} indice={indice} elegidos={elegidos} onAlternar={alternar} rubro={rubro} onRubro={setRubro} />
+          <Selector
+            catalogo={catalogo}
+            indice={indice}
+            elegidos={elegidos}
+            onAlternar={alternar}
+            rubro={rubro}
+            onRubro={setRubro}
+          />
         </div>
 
         <aside className="buscador__panel" aria-label="Tu búsqueda" ref={panelRef}>
@@ -154,7 +167,12 @@ export function Buscador({ catalogo, provincias }: Props) {
                             {e.esCategoria ? `Todo en ${enFrase(e.nombre)}` : e.nombre}
                             <span className="sr-only">, quitar</span>
                             <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden>
-                              <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                              <path
+                                d="M2 2l8 8M10 2l-8 8"
+                                stroke="currentColor"
+                                strokeWidth="1.8"
+                                strokeLinecap="round"
+                              />
                             </svg>
                           </button>
                         </li>
@@ -207,7 +225,9 @@ export function Buscador({ catalogo, provincias }: Props) {
         </div>
       )}
 
-      {resultado && <Resultados ref={resRef} resultado={resultado.data} elegidos={resultado.elegidos} indice={indice} />}
+      {resultado && (
+        <Resultados ref={resRef} resultado={resultado.data} elegidos={resultado.elegidos} indice={indice} />
+      )}
     </div>
   );
 }

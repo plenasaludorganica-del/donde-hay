@@ -16,3 +16,12 @@ export const funnelSans = localFont({
 
 /** Las del sitio: van en todas las páginas (y se precargan). */
 export const fontVariables = [funnelDisplay, funnelSans].map((f) => f.variable).join(" ");
+
+/** Itálica de revista para los acentos de la home: solo se carga ahí. */
+export const bodoniItalica = localFont({
+  src: "./bodoni-moda-latin-standard-italic.woff2",
+  weight: "400 900",
+  style: "italic",
+  variable: "--font-editorial",
+  display: "swap",
+});

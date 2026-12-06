@@ -10,7 +10,7 @@ import { useLabMotion } from "@/components/lab/useLabMotion";
  * (titulares con máscara, secciones que entran como planos, pasos fijados).
  * Con "reducir movimiento" no se activa nada de esto.
  */
-export function Cine({ children }: { children: ReactNode }) {
+export function Cine({ children, className = "" }: { children: ReactNode; className?: string }) {
   const raiz = useRef<HTMLDivElement>(null);
   useLabMotion(raiz);
 
@@ -34,7 +34,7 @@ export function Cine({ children }: { children: ReactNode }) {
     };
   }, []);
   return (
-    <div ref={raiz} className="inicio">
+    <div ref={raiz} className={`inicio ${className}`}>
       <SmoothScroll />
       {children}
     </div>

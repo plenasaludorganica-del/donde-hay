@@ -22,6 +22,11 @@ export function SmoothScroll() {
       document.documentElement.style.setProperty("--sp", scrollStore.progress.toFixed(4));
       // cuánto se bajó respecto de la primera pantalla (0 a 1)
       document.documentElement.style.setProperty("--hs", Math.min(1, window.scrollY / window.innerHeight).toFixed(4));
+      // ya se pasó la portada (el título grande): la barra de arriba muestra el nombre
+      const pasada = window.scrollY > window.innerHeight * 0.6;
+      if ((document.documentElement.dataset.portada === "pasada") !== pasada) {
+        document.documentElement.dataset.portada = pasada ? "pasada" : "";
+      }
     };
 
     if (!reduced) {

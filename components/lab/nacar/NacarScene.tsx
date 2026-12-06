@@ -65,6 +65,7 @@ const fragment = /* glsl */ `
   uniform float uTime;
   uniform float uDim;
   uniform float uColorful;
+  uniform float uLight;
   varying float vGlow;
   varying float vRand;
   varying float vFocus;
@@ -90,7 +91,16 @@ const fragment = /* glsl */ `
     vec3 col = mix(nacre, gold, clamp(vGlow, 0.0, 1.0));
     col += vec3(1.0, 0.95, 0.9) * vFocus * 0.6;
     float alpha = soft * (0.55 + vGlow * 0.45) * uDim;
-    gl_FragColor = vec4(col * (0.75 + soft * 0.5), alpha);
+    // sobre fondo claro: tinta de ciruela, rosa viejo y verde agua profundo, sin mezcla aditiva
+    vec3 plum = vec3(0.36, 0.2, 0.28);
+    vec3 roseInk = vec3(0.66, 0.36, 0.44);
+    vec3 lightCol = mix(plum, roseInk, smoothstep(0.2, 0.8, h));
+    vec3 lightTint = mix(vec3(0.72, 0.42, 0.32), vec3(0.2, 0.5, 0.46), lat);
+    lightCol = mix(lightCol, lightTint, uColorful * band * 0.8);
+    lightCol = mix(lightCol, vec3(0.7, 0.5, 0.22), clamp(vGlow, 0.0, 1.0));
+    col = mix(col * (0.75 + soft * 0.5), lightCol, uLight);
+    alpha = mix(alpha, soft * (0.62 + vGlow * 0.38) * uDim, uLight);
+    gl_FragColor = vec4(col, alpha);
   }
 `;
 
@@ -99,7 +109,9 @@ export function PearlMap({
   lights,
   target,
   colorful = false,
-}: Pick<SceneProps, "tier" | "lights" | "target"> & { colorful?: boolean }) {
+  light = false,
+  dimTo = 0.22,
+}: Pick<SceneProps, "tier" | "lights" | "target"> & { colorful?: boolean; light?: boolean; dimTo?: number }) {
   const count = tier === "full" ? 26000 : 12000;
   const { gl } = useThree();
   const geo = useMemo(() => {
@@ -141,8 +153,9 @@ export function PearlMap({
       uFocus: { value: new THREE.Vector3(0, 0, 0) },
       uDim: { value: 1 },
       uColorful: { value: colorful ? 1 : 0 },
+      uLight: { value: light ? 1 : 0 },
     }),
-    [gl, colorful],
+    [gl, colorful, light],
   );
 
   const mat = useRef<THREE.ShaderMaterial>(null);
@@ -153,7 +166,7 @@ export function PearlMap({
     u.uTime.value = state.clock.elapsedTime;
     // al salir del hero el mapa se apaga y queda como fondo
     const hs = scrollStore.y / window.innerHeight;
-    u.uDim.value = 1 - 0.78 * THREE.MathUtils.smoothstep(hs, 0.35, 1.1);
+    u.uDim.value = 1 - (1 - dimTo) * THREE.MathUtils.smoothstep(hs, 0.35, 1.1);
     u.uProgress.value = Math.min(1, u.uProgress.value + Math.min(dt, 0.1) / 2.6);
     for (let i = 0; i < MAX_LIGHTS; i++) {
       const L = (u.uLights.value as THREE.Vector3[])[i];
@@ -181,7 +194,7 @@ export function PearlMap({
         uniforms={uniforms}
         transparent
         depthWrite={false}
-        blending={THREE.AdditiveBlending}
+        blending={light ? THREE.NormalBlending : THREE.AdditiveBlending}
       />
     </points>
   );
@@ -189,7 +202,17 @@ export function PearlMap({
 
 const pinGeo = createPinGeometry();
 
-export function PearlPin({ at, delay = 0, scale = 0.12, color = "#F3ECEF" }: { at: [number, number]; delay?: number; scale?: number; color?: string }) {
+export function PearlPin({
+  at,
+  delay = 0,
+  scale = 0.12,
+  color = "#F3ECEF",
+}: {
+  at: [number, number];
+  delay?: number;
+  scale?: number;
+  color?: string;
+}) {
   const ref = useRef<THREE.Group>(null);
   const born = useRef<number | null>(null);
   useFrame((state) => {
@@ -228,7 +251,11 @@ export function Pearls({ tier, count }: { tier: SceneProps["tier"]; count?: numb
     const n = count ?? (tier === "full" ? 9 : 5);
     // las perlas se reparten lejos del bloque de texto (izquierda en escritorio)
     return Array.from({ length: n }, (_, i) => ({
-      pos: [(portrait ? (r() < 0.5 ? -1 : 1) * (2.2 + r() * 2.5) : -1 + r() * 10), (r() - 0.5) * 16, -3 - r() * 9 + (i % 4 === 0 ? 5 : 0)] as [number, number, number],
+      pos: [
+        portrait ? (r() < 0.5 ? -1 : 1) * (2.2 + r() * 2.5) : -1 + r() * 10,
+        (r() - 0.5) * 16,
+        -3 - r() * 9 + (i % 4 === 0 ? 5 : 0),
+      ] as [number, number, number],
       size: 0.14 + r() * 0.42,
       speed: 0.6 + r() * 1.2,
     }));
@@ -254,7 +281,7 @@ export function Pearls({ tier, count }: { tier: SceneProps["tier"]; count?: numb
               iridescence={1}
               iridescenceIOR={1.3}
               iridescenceThicknessMinimum={100}
-          iridescenceThicknessMaximum={480}
+              iridescenceThicknessMaximum={480}
               sheen={1}
               sheenColor="#E2B6BE"
               sheenRoughness={0.4}
@@ -272,7 +299,12 @@ function Rig({ lights, target, tier }: Pick<SceneProps, "lights" | "target" | "t
   useFrame((_, dt) => {
     if (!map.current) return;
     const hs = Math.min(2, scrollStore.y / window.innerHeight);
-    map.current.position.y = THREE.MathUtils.damp(map.current.position.y, layout.y + hs * (layout.portrait ? 6 : 4), 5, dt);
+    map.current.position.y = THREE.MathUtils.damp(
+      map.current.position.y,
+      layout.y + hs * (layout.portrait ? 6 : 4),
+      5,
+      dt,
+    );
   });
   return (
     <>

@@ -23,6 +23,7 @@ const poolVertex = /* glsl */ `
 const poolFragment = /* glsl */ `
   uniform float uTime;
   uniform float uDim;
+  uniform float uLight;
   varying vec2 vUv;
   void main() {
     vec2 p = (vUv - 0.5) * vec2(1.0, 1.4);
@@ -37,21 +38,24 @@ const poolFragment = /* glsl */ `
     float rim = smoothstep(0.5, 0.25, d) * 0.35;
     vec3 col = aqua * north + peach * south + rose * rim;
     float a = clamp(north + south + rim, 0.0, 1.0) * 0.55 * uDim;
-    col *= 0.55 * uDim;
+    col = mix(col * 0.55 * uDim, mix(vec3(1.0), col, 0.75), uLight);
     gl_FragColor = vec4(col, a);
   }
 `;
 
 /** Luz suave debajo del mapa: hace que las partículas se vean flotando sobre algo. */
-export function LightPool() {
+export function LightPool({ light = false, dimTo = 0.3 }: { light?: boolean; dimTo?: number } = {}) {
   const mat = useRef<THREE.ShaderMaterial>(null);
-  const uniforms = useMemo(() => ({ uTime: { value: 0 }, uDim: { value: 1 } }), []);
+  const uniforms = useMemo(
+    () => ({ uTime: { value: 0 }, uDim: { value: 1 }, uLight: { value: light ? 1 : 0 } }),
+    [light],
+  );
   useFrame((state) => {
     const u = mat.current?.uniforms;
     if (!u) return;
     u.uTime.value = state.clock.elapsedTime;
     const hs = scrollStore.y / window.innerHeight;
-    u.uDim.value = 1 - 0.7 * THREE.MathUtils.smoothstep(hs, 0.3, 1.2);
+    u.uDim.value = (1 - (1 - dimTo) * THREE.MathUtils.smoothstep(hs, 0.3, 1.2)) * (light ? 0.6 : 1);
   });
   return (
     <mesh position={[0.1, -0.2, -0.9]}>
@@ -63,7 +67,7 @@ export function LightPool() {
         uniforms={uniforms}
         transparent
         depthWrite={false}
-        blending={THREE.AdditiveBlending}
+        blending={light ? THREE.NormalBlending : THREE.AdditiveBlending}
       />
     </mesh>
   );
@@ -91,12 +95,26 @@ function Rig({ lights, target, tier }: Pick<SceneComponentProps, "lights" | "tar
         ))}
         {target && <PearlPin key={`t-${target[0]}`} at={target} scale={0.18} />}
       </group>
-      <GlassObjects tier={tier} away={!!target} bg={BG} cap="#C9A46A" tints={["#6FD4C2", "#F3B6C6", "#F7A383", "#E6F4F6"]}
+      <GlassObjects
+        tier={tier}
+        away={!!target}
+        bg={BG}
+        cap="#C9A46A"
+        tints={["#6FD4C2", "#F3B6C6", "#F7A383", "#E6F4F6"]}
         clear
-        layout={portrait ? [[-2.2, 2.4, 2.6], null, [2.1, -1.6, 3.4], null] : [[0.5, -3.3, 2.8], null, [0.7, 0.5, 3.2], null]}
+        layout={
+          portrait ? [[-2.2, 2.4, 2.6], null, [2.1, -1.6, 3.4], null] : [[0.5, -3.3, 2.8], null, [0.7, 0.5, 3.2], null]
+        }
       />
       <Pearls tier={tier} count={tier === "full" ? 5 : 3} />
-      <CameraRig mapRef={map} target={target} distance={14} introFrom={[0, -16, 30]} scrollDolly={0.4} targetSide={1.7} />
+      <CameraRig
+        mapRef={map}
+        target={target}
+        distance={14}
+        introFrom={[0, -16, 30]}
+        scrollDolly={0.4}
+        targetSide={1.7}
+      />
     </>
   );
 }

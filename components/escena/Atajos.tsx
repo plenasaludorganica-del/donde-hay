@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { pedirEleccion } from "./estado";
 
 type Item = { slug: string; nombre: string; detalle?: string };
@@ -35,5 +36,22 @@ export function Indice({ items }: { items: Item[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Botón suelto que suma una categoría al buscador (lo usan las notas de la revista). */
+export function BotonBuscar({
+  slug,
+  children,
+  className = "",
+}: {
+  slug: string;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <button type="button" className={className} onClick={() => pedirEleccion(slug)}>
+      {children}
+    </button>
   );
 }

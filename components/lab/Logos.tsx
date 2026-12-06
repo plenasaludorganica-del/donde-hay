@@ -126,7 +126,7 @@ export function LogoMezcla({ size = 30, word = true }: { size?: number; word?: b
             <path d={GOTA} />
           </clipPath>
         </defs>
-        <g transform="rotate(14 13 17)">
+        <g>
           <path d={GOTA} fill={g("cuerpo")} />
           <g clipPath={g("gota")}>
             <path d={GOTA} fill={g("tornasol")} />
@@ -136,8 +136,8 @@ export function LogoMezcla({ size = 30, word = true }: { size?: number; word?: b
             <ellipse cx="9" cy="5.4" rx="3" ry="1.4" fill="#FFFFFF" opacity="0.7" filter={g("suave")} transform="rotate(-28 9 5.4)" />
           </g>
           {/* hueco */}
-          <circle cx="11.7" cy="10.2" r="4.3" fill={g("hueco")} filter={g("leve")} />
-          <path d="M8.9 13.4a4.2 4.2 0 0 0 6.8-3.9" stroke="#FFFFFF" strokeOpacity="0.85" strokeWidth="0.6" fill="none" filter={g("leve")} />
+          <circle cx="13" cy="10.4" r="4.3" fill={g("hueco")} filter={g("leve")} />
+          <path d="M10.2 13.6a4.2 4.2 0 0 0 6.8-3.9" stroke="#FFFFFF" strokeOpacity="0.85" strokeWidth="0.6" fill="none" filter={g("leve")} />
           {/* anillo fino de oro con brillantes, abrazando la gota cerca de la punta */}
           <path d="M9.45 28.75Q13 30 16.55 28.75L16.25 29.7Q13 30.95 9.75 29.7Z" fill={g("oro")} />
           {[0.12, 0.25, 0.375, 0.5, 0.625, 0.75, 0.88].map((t) => (

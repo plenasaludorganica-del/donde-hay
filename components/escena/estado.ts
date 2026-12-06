@@ -15,9 +15,11 @@ export type EstadoEscena = {
   destino: Punto | null;
   /** los lugares encontrados (pines dorados) */
   centros: Punto[];
+  /** el viaje en globo hasta la zona buscada, mientras se busca */
+  viaje: { lat: number; lng: number; lugar: string; id: number } | null;
 };
 
-let estado: EstadoEscena = { luces: [], ubicacion: null, destino: null, centros: [] };
+let estado: EstadoEscena = { luces: [], ubicacion: null, destino: null, centros: [], viaje: null };
 const oyentes = new Set<() => void>();
 
 export function actualizarEscena(cambio: Partial<EstadoEscena>) {
@@ -32,7 +34,11 @@ const suscribir = (o: () => void) => {
 const VACIO = estado;
 
 export function useEscena() {
-  return useSyncExternalStore(suscribir, () => estado, () => VACIO);
+  return useSyncExternalStore(
+    suscribir,
+    () => estado,
+    () => VACIO,
+  );
 }
 
 /** Pedirle al buscador que sume algo (desde los atajos del inicio o el índice). */
@@ -50,4 +56,41 @@ export function irA(el: HTMLElement | null, offset = -16) {
   } else {
     el.scrollIntoView({ behavior: quieto ? "auto" : "smooth", block: "start" });
   }
+}
+
+/* ---------- el viaje en globo ---------- */
+
+let alTerminarViaje: (() => void) | null = null;
+let hayGlobo = false;
+
+/** El globo avisa que está montado (solo cuando el equipo puede con el 3D). */
+export function registrarGlobo(activo: boolean) {
+  hayGlobo = activo;
+}
+
+/**
+ * Arranca el viaje hasta lat/lng y devuelve una promesa que se cumple cuando termina.
+ * Sin 3D o con "reducir movimiento" se cumple enseguida.
+ */
+export function viajar(lat: number, lng: number, lugar: string): Promise<void> {
+  const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!hayGlobo || quieto) return Promise.resolve();
+  alTerminarViaje?.();
+  return new Promise((resolver) => {
+    const id = Date.now();
+    // por si algo falla en el 3D: nunca dejar la búsqueda colgada
+    const corte = setTimeout(() => terminarViaje(), 6000);
+    alTerminarViaje = () => {
+      clearTimeout(corte);
+      resolver();
+    };
+    actualizarEscena({ viaje: { lat, lng, lugar, id } });
+  });
+}
+
+export function terminarViaje() {
+  const fin = alTerminarViaje;
+  alTerminarViaje = null;
+  actualizarEscena({ viaje: null });
+  fin?.();
 }
