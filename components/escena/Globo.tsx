@@ -39,10 +39,12 @@ function texturaPunto() {
   return t;
 }
 
-function Mundo({ lat, lng }: { lat: number; lng: number }) {
+function Mundo({ lat, lng, onArranque }: { lat: number; lng: number; onArranque: () => void }) {
   const inicio = useRef<number | null>(null);
   const grupo = useRef<THREE.Group>(null);
   const anillo = useRef<THREE.Mesh>(null);
+  const matTrama = useRef<THREE.PointsMaterial>(null);
+  const matPais = useRef<THREE.PointsMaterial>(null);
   const punto = useMemo(() => texturaPunto(), []);
 
   // la trama del mundo: puntos repartidos parejo (espiral de Fibonacci)
@@ -109,7 +111,12 @@ function Mundo({ lat, lng }: { lat: number; lng: number }) {
   const giroInicial = useMemo(() => 2.2 + azar() * 0.8, [azar]);
 
   useFrame((state) => {
-    if (inicio.current === null) inicio.current = state.clock.elapsedTime;
+    if (inicio.current === null) {
+      // el reloj del viaje arranca con el primer cuadro dibujado, no al montar:
+      // en equipos lentos compilar el globo tarda y si no se comería la animación
+      inicio.current = state.clock.elapsedTime;
+      onArranque();
+    }
     const t = state.clock.elapsedTime - inicio.current;
     const f = THREE.MathUtils.degToRad(lat);
     const l = THREE.MathUtils.degToRad(lng);
@@ -127,12 +134,16 @@ function Mundo({ lat, lng }: { lat: number; lng: number }) {
     // y la cámara baja hasta la superficie
     const cam = state.camera;
     const lejos = THREE.MathUtils.lerp(10, 6.6, easeInOut(clamp01(t / 1.6)));
-    cam.position.set(0, 0, THREE.MathUtils.lerp(lejos, R + 0.42, easeIn(clamp01((t - 1.45) / 1.25))));
+    cam.position.set(0, 0, THREE.MathUtils.lerp(lejos, R + 1.25, easeIn(clamp01((t - 1.45) / 1.25))));
     cam.lookAt(0, 0, 0);
+    // los puntos se achican al acercarse, para que de cerca sigan siendo puntitos y no manchas
+    const achique = THREE.MathUtils.clamp((cam.position.z - R) / (6.6 - R), 0.4, 1);
+    if (matTrama.current) matTrama.current.size = 0.035 * achique;
+    if (matPais.current) matPais.current.size = 0.05 * achique;
     // el anillo del destino late
     if (anillo.current) {
       const k = clamp01((t - 1.2) / 1.2);
-      anillo.current.scale.setScalar(0.02 + k * 0.16 + Math.sin(t * 6) * 0.004);
+      anillo.current.scale.setScalar(0.02 + k * 0.1 + Math.sin(t * 6) * 0.003);
       (anillo.current.material as THREE.MeshBasicMaterial).opacity = k * (1 - clamp01((t - 2.4) / 0.4));
     }
   });
@@ -157,6 +168,7 @@ function Mundo({ lat, lng }: { lat: number; lng: number }) {
       </lineSegments>
       <points geometry={trama}>
         <pointsMaterial
+          ref={matTrama}
           map={punto}
           size={0.035}
           color="#6b5562"
@@ -168,6 +180,7 @@ function Mundo({ lat, lng }: { lat: number; lng: number }) {
       </points>
       <points geometry={pais}>
         <pointsMaterial
+          ref={matPais}
           map={punto}
           size={0.05}
           color="#9a4e62"
@@ -182,7 +195,7 @@ function Mundo({ lat, lng }: { lat: number; lng: number }) {
         quaternion={new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), destino.clone().normalize())}
       >
         <mesh>
-          <sphereGeometry args={[0.022, 24, 24]} />
+          <sphereGeometry args={[0.014, 24, 24]} />
           <meshBasicMaterial color="#a0763a" />
         </mesh>
         <mesh ref={anillo}>
@@ -200,8 +213,9 @@ function Mundo({ lat, lng }: { lat: number; lng: number }) {
  */
 export default function Globo() {
   const { viaje } = useEscena();
-  // de qué viaje ya empezó el fundido de salida
+  // de qué viaje ya empezó el fundido de salida, y cuál ya dibujó su primer cuadro
   const [saliendoDe, setSaliendoDe] = useState<number | null>(null);
+  const [arrancoDe, setArrancoDe] = useState<number | null>(null);
 
   useEffect(() => {
     registrarGlobo(true);
@@ -209,14 +223,14 @@ export default function Globo() {
   }, []);
 
   useEffect(() => {
-    if (!viaje) return;
+    if (!viaje || arrancoDe !== viaje.id) return;
     const a = setTimeout(() => setSaliendoDe(viaje.id), SALIDA * 1000);
     const b = setTimeout(() => terminarViaje(), DURACION * 1000);
     return () => {
       clearTimeout(a);
       clearTimeout(b);
     };
-  }, [viaje]);
+  }, [viaje, arrancoDe]);
 
   if (!viaje) return null;
   return (
@@ -237,7 +251,7 @@ export default function Globo() {
           <Lightformer form="ring" intensity={3} color="#8cc5bc" position={[-6, 0, 2]} scale={5} />
           <Lightformer form="rect" intensity={3} color="#c9a46a" position={[6, -2, 2]} scale={[4, 8, 1]} />
         </Environment>
-        <Mundo lat={viaje.lat} lng={viaje.lng} />
+        <Mundo lat={viaje.lat} lng={viaje.lng} onArranque={() => setArrancoDe(viaje.id)} />
       </Canvas>
       <p className="viaje__texto">
         <span>Buscando en</span> <em>{viaje.lugar}</em>
