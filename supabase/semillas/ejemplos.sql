@@ -19,7 +19,7 @@ with nuevos (slug, nombre, profesional, whatsapp, instagram, direccion, localida
   ('lumbre-estetica-ejemplo', 'Lumbre Estética', 'Romina Sosa', '5491100000004', 'lumbre.ejemplo',
    'Rivadavia 300', 'quilmes', -34.7230, -58.2560,
    'Tratamientos corporales y depilación.', false,
-   array['depilacion-cera', 'depilacion-laser', 'masajes-reductores', 'drenaje-linfatico', 'radiofrecuencia', 'cavitacion']),
+   array['depilacion-cera', 'depilacion-laser', 'tratamiento-reductor', 'drenaje-linfatico', 'radiofrecuencia', 'cavitacion']),
   ('peluqueria-trama-ejemplo', 'Peluquería Trama', 'Martín Ochoa', '5491100000005', 'trama.ejemplo',
    'Calle 8 900', 'la-plata', -34.9205, -57.9536,
    'Corte, color y peinados para eventos.', false,
