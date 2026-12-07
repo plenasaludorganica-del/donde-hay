@@ -43,8 +43,7 @@ Antes de dar a conocer el sitio, revisar la lista "Antes de lanzar" de abajo.
 
 ## Antes de lanzar
 
-- Borrar los centros de ejemplo con `supabase/scripts/borrar_ejemplos.sql`.
-- Borrar las búsquedas de prueba (tabla `busquedas`).
+- ~~Borrar los centros de ejemplo y las búsquedas de prueba.~~ Hecho el 7/12/2026: queda solo Estetica Plena Forma, con su mail de dueña cargado.
 - Mail de contacto publicado: proyeccia.ar@gmail.com (pie de página, consentimiento de `/sumate` y Mi local; se cambia en `lib/sitio.ts`). Si con el dominio nuevo se crea un mail propio, cambiarlo ahí.
 - Entrar a `/admin` con el usuario admin y probar aprobar un centro.
 - Supabase → Authentication → Sign In / Providers: "Allow new users to sign up" y "Confirm email" PRENDIDOS. Los centros crean su cuenta de Mi local solos; sin confirmar el mail no entran, y para editar un centro el mail de la cuenta tiene que coincidir con el del centro.
