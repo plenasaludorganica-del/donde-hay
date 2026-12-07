@@ -14,7 +14,7 @@ function detect(): Tier {
   const forced = params.get("tier");
   if (forced === "full" || forced === "lite" || forced === "static") return forced;
 
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return "static";
+  // "reducir movimiento" no apaga el 3D: la escena lo respeta moviéndose menos y más despacio
   const nav = navigator as NavigatorExtras;
   if (nav.connection?.saveData) return "static";
   if (nav.connection?.effectiveType && /(^|-)2g$/.test(nav.connection.effectiveType)) return "static";

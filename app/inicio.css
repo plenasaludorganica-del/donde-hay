@@ -1402,7 +1402,7 @@ html[data-portada="pasada"] .inicio .arriba {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .inicio *,
+  .inicio *:not(.cartel__cinta),
   .inicio *::before,
   .inicio *::after {
     transition: none !important;
@@ -1821,17 +1821,62 @@ html[data-portada="pasada"] .inicio .arriba {
 /* ---------- cartel que corre en la portada (decoración) ---------- */
 .cartel {
   /* de lado a lado de la pantalla, aunque la portada tenga margen */
+  position: relative;
   width: 100vw;
   margin-left: calc(50% - 50vw);
-  overflow: hidden;
-  padding: 10px 0;
   border-block: 1px solid var(--line);
   background: rgba(var(--bg-rgb), 0.55);
+}
+.cartel__ventana {
+  overflow: hidden;
+  padding: 10px 0;
   /* se desvanece en los bordes */
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
   pointer-events: none;
   user-select: none;
+}
+/* pausa: una casilla escondida y un texto chiquito en la esquina */
+.cartel__pausa {
+  position: absolute;
+  right: 6px;
+  bottom: 4px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: rgba(var(--bg-rgb), 0.9);
+  font: 600 11px/1 var(--text);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+}
+.cartel__pausa:hover {
+  color: var(--ink);
+}
+.cartel__pausa:has(.cartel__check:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.cartel__check {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+.cartel__seguir,
+.cartel:has(.cartel__check:checked) .cartel__pausar {
+  display: none;
+}
+.cartel:has(.cartel__check:checked) .cartel__seguir {
+  display: inline;
+}
+.cartel:has(.cartel__check:checked) .cartel__cinta {
+  animation-play-state: paused;
 }
 .cartel__cinta {
   display: flex;
@@ -1918,8 +1963,9 @@ html[data-portada="pasada"] .inicio .arriba {
     animation-duration: 55s;
   }
 }
+/* con "reducir movimiento" sigue corriendo, pero bien despacio (y se puede pausar) */
 @media (prefers-reduced-motion: reduce) {
   .cartel__cinta {
-    animation: none;
+    animation-duration: 160s;
   }
 }

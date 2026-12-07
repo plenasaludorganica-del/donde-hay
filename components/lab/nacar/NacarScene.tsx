@@ -27,9 +27,11 @@ const vertex = /* glsl */ `
   uniform float uPixelRatio;
   uniform vec3 uLights[${MAX_LIGHTS}];
   uniform vec3 uFocus;
+  uniform float uTwinkle;
   attribute vec3 aStart;
   attribute float aRand;
   varying float vGlow;
+  varying float vTw;
   varying float vRand;
   varying float vFocus;
   varying vec2 vPos;
@@ -51,13 +53,18 @@ const vertex = /* glsl */ `
     vFocus = uFocus.z * exp(-f * f / 0.06);
     glow = min(glow + vFocus, 1.6);
     p.z += glow * 0.12;
+    // destellos: algunas partículas se encienden de golpe, y una franja de luz cruza el mapa
+    float chispa = step(0.9, fract(aRand * 91.7)) * pow(max(0.0, sin(uTime * (0.7 + aRand * 1.6) + aRand * 57.0)), 18.0);
+    float franja = exp(-pow(p.x * 0.55 + p.y * 0.35 - (mod(uTime * 1.1, 16.0) - 8.0), 2.0) * 1.4);
+    float tw = uTwinkle * clamp(chispa + franja * 0.55, 0.0, 1.0);
+    vTw = tw;
     vGlow = glow;
     vRand = aRand;
     vPos = position.xy;
 
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
-    gl_PointSize = uSize * uPixelRatio * (0.55 + aRand * 0.9) * (1.0 + glow * 1.4) / -mv.z;
+    gl_PointSize = uSize * uPixelRatio * (0.55 + aRand * 0.9) * (1.0 + glow * 1.4 + tw * 1.6) / -mv.z;
   }
 `;
 
@@ -66,7 +73,9 @@ const fragment = /* glsl */ `
   uniform float uDim;
   uniform float uColorful;
   uniform float uLight;
+  uniform float uViva;
   varying float vGlow;
+  varying float vTw;
   varying float vRand;
   varying float vFocus;
   varying vec2 vPos;
@@ -97,9 +106,22 @@ const fragment = /* glsl */ `
     vec3 lightCol = mix(plum, roseInk, smoothstep(0.2, 0.8, h));
     vec3 lightTint = mix(vec3(0.72, 0.42, 0.32), vec3(0.2, 0.5, 0.46), lat);
     lightCol = mix(lightCol, lightTint, uColorful * band * 0.8);
+    // versión viva: verde agua al norte, rosa en el centro, durazno y oro al sur, bien saturados
+    vec3 vAqua = vec3(0.13, 0.6, 0.56);
+    vec3 vRosa = vec3(0.82, 0.33, 0.48);
+    vec3 vDurazno = vec3(0.9, 0.45, 0.3);
+    vec3 vOro = vec3(0.76, 0.54, 0.16);
+    float norte = smoothstep(-2.5, 3.5, vPos.y + sin(vPos.x * 2.1 + uTime * 0.3) * 0.8);
+    vec3 viva = mix(mix(vDurazno, vRosa, smoothstep(0.0, 0.6, norte)), vAqua, smoothstep(0.55, 1.0, norte));
+    viva = mix(viva, vOro, step(0.82, fract(vRand * 13.0)) * 0.9);
+    viva = mix(viva, vRosa, step(0.9, fract(vRand * 7.0)) * 0.7);
+    lightCol = mix(lightCol, viva, uViva);
     lightCol = mix(lightCol, vec3(0.7, 0.5, 0.22), clamp(vGlow, 0.0, 1.0));
+    // el destello: oro encendido con el centro casi blanco
+    vec3 brillo = mix(vec3(0.93, 0.62, 0.16), vec3(1.0, 0.95, 0.82), smoothstep(0.25, 0.0, r));
+    lightCol = mix(lightCol, brillo, vTw);
     col = mix(col * (0.75 + soft * 0.5), lightCol, uLight);
-    alpha = mix(alpha, soft * (0.62 + vGlow * 0.38) * uDim, uLight);
+    alpha = mix(alpha, soft * (0.62 + max(vGlow, vTw) * 0.38) * uDim, uLight);
     gl_FragColor = vec4(col, alpha);
   }
 `;
@@ -111,7 +133,23 @@ export function PearlMap({
   colorful = false,
   light = false,
   dimTo = 0.22,
-}: Pick<SceneProps, "tier" | "lights" | "target"> & { colorful?: boolean; light?: boolean; dimTo?: number }) {
+  viva = false,
+  destellos = false,
+  tamano = 42,
+  armado = false,
+}: Pick<SceneProps, "tier" | "lights" | "target"> & {
+  colorful?: boolean;
+  light?: boolean;
+  dimTo?: number;
+  /** colores saturados (solo con `light`) */
+  viva?: boolean;
+  /** partículas que se encienden y una franja de luz que cruza el mapa */
+  destellos?: boolean;
+  /** tamaño de las partículas */
+  tamano?: number;
+  /** aparece ya armado, sin la nube que se junta (para "reducir movimiento") */
+  armado?: boolean;
+}) {
   const count = tier === "full" ? 26000 : 12000;
   const { gl } = useThree();
   const geo = useMemo(() => {
@@ -146,16 +184,18 @@ export function PearlMap({
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
-      uProgress: { value: 0 },
-      uSize: { value: 42 },
+      uProgress: { value: armado ? 1 : 0 },
+      uSize: { value: tamano },
       uPixelRatio: { value: Math.min(gl.getPixelRatio(), 2) },
       uLights: { value: Array.from({ length: MAX_LIGHTS }, () => new THREE.Vector3(0, 0, 0)) },
       uFocus: { value: new THREE.Vector3(0, 0, 0) },
       uDim: { value: 1 },
       uColorful: { value: colorful ? 1 : 0 },
       uLight: { value: light ? 1 : 0 },
+      uViva: { value: viva ? 1 : 0 },
+      uTwinkle: { value: destellos ? 1 : 0 },
     }),
-    [gl, colorful, light],
+    [gl, colorful, light, viva, destellos, tamano, armado],
   );
 
   const mat = useRef<THREE.ShaderMaterial>(null);

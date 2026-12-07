@@ -12,7 +12,7 @@ const Globo = dynamic(() => import("./Globo"), { ssr: false });
 
 /**
  * Fondo fijo de la home. Primero se pinta la imagen fija del mapa (y queda así en equipos
- * de gama baja o con "reducir movimiento"); si el equipo puede, el 3D aparece encima con un fundido.
+ * sin 3D o de gama muy baja); si el equipo puede, el 3D aparece encima con un fundido.
  */
 export function Escenario() {
   const [tier, setTier] = useCapability();
@@ -34,7 +34,11 @@ export function Escenario() {
             <EscenaInicio
               tier={tier}
               onFallback={() => {
-                // si el equipo no da, vuelve la imagen fija del mapa
+                // si el equipo no da, primero la versión liviana; recién después la imagen fija
+                if (tier === "full") {
+                  setTier("lite");
+                  return;
+                }
                 setListo(false);
                 setTier("static");
               }}
